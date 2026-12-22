@@ -1,0 +1,152 @@
+# Portal do Paciente · OdontoGuia
+
+PWA white-label que o dentista entrega ao paciente por link (`/dr-alencar`, `/:slug`) ou QR code:
+guia pós-operatório com checklists, pausas de alívio somático com o “corpo de vidro” e feixes de luz
+do Fractal, timer guiado de escovação e orientações de higiene. Sem login do paciente e sem coleta
+de dados pessoais. É uma versão enxuta do **Fractal (Spanda)** (`../Fractal-Apk`).
+
+## Rodar
+
+```powershell
+npm install
+```
+
+```powershell
+npm run dev
+```
+
+Abre em `http://localhost:5173` (`/` mostra o Instituto Alencar, o tema padrão Grafite & Bronze).
+
+```powershell
+npm run build
+```
+
+Faz o typecheck e gera `dist/`. `npm run preview` serve o build localmente.
+
+### Endereços
+
+| Rota | Tela |
+| --- | --- |
+| `/` ou `/:slug` | Início “Cuidado Diário” (3 cartões, Agendar Retorno + WhatsApp) |
+| `/:slug/pos-op?proc=extracao&fase=24h` | Guia Pós-Op (`proc`: extracao/siso, implante, canal, gengiva · `fase`: 24h, 48-72h, 7d) |
+| `/:slug/alivio` · `?play=<id>` | Catálogo do Alívio Somático · player em tela cheia |
+| `/:slug/higiene` · `?aba=guias` | Timer Guiado de 2 min · Guias & Placa (+ lembrete `.ics`) |
+| `/:slug/primeira-consulta` | Primeira Consulta |
+| `/:slug/clinica` | Envio Rápido (uso interno: copiar mensagem / abrir WhatsApp) e métricas locais |
+
+Clínicas de exemplo: `/instituto-alencar` (alias `/dr-alencar`), `/dra-clara-mendes` (alias `/dra-clara`,
+Verde Floresta + Ouro) e `/clinica-nobre`.
+
+## Nova clínica (white-label)
+
+Acrescente uma entrada em [src/data/clinics.ts](src/data/clinics.ts): `slug`, `nome`, `subtitulo`,
+`iniciaisMonograma` (ou `logoUrl`), `whatsapp` (só dígitos, com DDI e DDD), `linkAgenda` (vazio = o
+botão pede horário pelo WhatsApp), `linkGoogleAvaliacao`, `endereco`, `orientacoesChegada` e, se quiser,
+`theme` com as cores (`bg`, `surface`, `primary`, `accent`, `accentSoft`, `text`…). O tema, o manifesto
+do PWA e a cor da barra do navegador acompanham a clínica.
+
+> Os números de WhatsApp e os links de avaliação das clínicas de exemplo são fictícios.
+
+## Áudios das práticas (TTS offline)
+
+O player toca `/audio/<id>.mp3` quando o arquivo existe; sem ele, segue com o timer, as fases na tela
+(“Inspire pelo nariz” / “Solte devagar”), o som guia em Web Audio e, se a pessoa ligar, a voz do aparelho.
+A voz sintética **nunca** é gerada a cada play: os MP3 saem de um script local.
+
+1. Copie `.env.example` para `.env` e preencha `AZURE_SPEECH_KEY` (e `AZURE_SPEECH_REGION`) **ou**
+   `GEMINI_API_KEY`. Essas chaves ficam só na sua máquina.
+2. Tenha o `ffmpeg` no PATH (Windows: `winget install Gyan.FFmpeg`).
+3. Veja o plano sem gastar nada:
+
+```powershell
+npm run audio:generate -- --dry-run
+```
+
+4. Gere tudo (ou passe ids, como `soltar-mandibula`):
+
+```powershell
+npm run audio:generate
+```
+
+Voz padrão: `pt-BR-FranciscaNeural` com estilo calmo. Outras: `--voice=pt-BR-AntonioNeural`,
+`--voice=pt-BR-ThalitaMultilingualNeural`, ou `--provider=gemini --voice=Achernar`.
+O script lê os roteiros de [src/data/practices.ts](src/data/practices.ts) e a mesma linha do tempo do
+player ([src/audio/timeline.ts](src/audio/timeline.ts)): cada fala entra no início da etapa, as deixas
+curtas entram nos primeiros ciclos quando não atropelam uma fala, e o MP3 tem exatamente a duração da
+prática (a Pausa em Silêncio gera `pausa-silencio-2.mp3` a `-5.mp3`). Trechos já sintetizados ficam em
+cache em `scripts/.cache/` (fora do git) e arquivos sem mudança são pulados (`--force` refaz).
+
+## Métricas (opcional, anônimas)
+
+Sem configuração, os eventos (aberturas, plays, cliques em WhatsApp…) ficam só no `localStorage` do
+aparelho e aparecem em `/:slug/clinica` como “Métricas locais (demo)”. Para centralizar:
+
+1. Rode [supabase/migrations/001_aberturas.sql](supabase/migrations/001_aberturas.sql) no projeto
+   Supabase (tabela `aberturas`: slug, evento, rota sem query string, data; a chave anon só insere).
+2. Defina `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` no ambiente do build (Vercel).
+
+O resumo mensal por clínica está na view `aberturas_por_mes` (consulte com a service role ou no SQL editor).
+
+## Deploy (Vercel)
+
+Importe o repositório na Vercel (framework Vite, build `npm run build`, saída `dist`).
+[vercel.json](vercel.json) reescreve as rotas da SPA para `index.html`, mas não arquivos com extensão
+(um `/audio/x.mp3` ausente responde 404, e o player cai no modo timer). `/assets` tem cache imutável
+(nomes com hash); `/audio` e `/models` revalidam em segundo plano, então um MP3 regenerado chega aos
+pacientes em até um dia. O service worker (`public/sw.js`) guarda o shell e os arquivos estáticos para
+uso offline básico.
+
+## Privacidade (LGPD)
+
+- Nenhum nome, CPF, telefone, e-mail ou prontuário é pedido ou guardado.
+- Checklists e preferências ficam no `localStorage` do aparelho (`odontoguia.*`).
+- O lembrete de calendário é um `.ics` criado no próprio aparelho; nada é enviado.
+- As métricas remotas, se ligadas, levam só slug, evento e rota.
+- O WhatsApp do Envio Rápido abre sem número: a clínica escolhe o contato no próprio aplicativo.
+- Nenhum relato do paciente vai para LLMs; não há chat com IA.
+
+Pós-Op e Alívio exibem: “Este conteúdo apoia o acompanhamento do seu dentista e não substitui
+avaliação clínica presencial.”
+
+## Créditos
+
+Cabeça 3D usada no corpo de vidro: Lee Perry-Smith, Infinite-Realities, licença
+[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) (crédito exibido no player).
+Fontes: Cormorant Garamond e Inter (Google Fonts, SIL OFL). Ícones: lucide-react.
+
+---
+
+## Do Fractal para o Portal: o que foi reaproveitado, removido e criado
+
+### Reaproveitado (portado e adaptado)
+
+| No Portal | Origem no Fractal | Adaptação |
+| --- | --- | --- |
+| [src/holo/holo.ts](src/holo/holo.ts) | `src/features/praticas/holo.ts` | Corpo de vidro: cabeça escaneada (GLB), shader fresnel, mandíbula articulada, tronco procedural. Cores do rig em pérola/bronze/champanhe. |
+| [src/holo/HoloCanvas.tsx](src/holo/HoloCanvas.tsx) | `src/features/praticas/HoloCanvas.tsx` | Sem as mãos; entrada suave mesmo com a sessão pausada. |
+| [src/holo/stage-canvas.ts](src/holo/stage-canvas.ts) | `src/features/praticas/stage-canvas.ts` | Lê o “contrato de palco” (`--breath`, fase, etapa) do player; ~30 fps. |
+| [src/holo/kit.ts](src/holo/kit.ts) | `src/features/praticas/scene-kit.tsx` | Feixes, halos, rótulos (agora sempre dentro do quadro), câmera com deslize. |
+| [src/scenes/*](src/scenes) | `src/features/praticas/HoloBody.tsx`, `HoloFace.tsx`, `nadi.ts` | Cenas pedagógicas: mandíbula/masseter/têmporas/ombros, zumbido (ex-Bhramari, sem mãos), narinas alternadas (ex-Nadi Shodhana), ritmo 4/4 e sono. |
+| [src/audio/engine.ts](src/audio/engine.ts) | `src/features/praticas/audio.ts`, `guide.ts` | Desbloqueio de áudio no iOS no primeiro toque, `<audio>` compartilhado, sino/taça/carrilhão sintetizados, tom guia da respiração, Wake Lock, Media Session (tela bloqueada), voz do aparelho como reserva. |
+| [src/audio/timeline.ts](src/audio/timeline.ts), [usePracticeSession.ts](src/audio/usePracticeSession.ts) | `src/features/praticas/plan.ts`, `session.ts` | Linha do tempo de etapas e ciclos contínuos; o MP3 é o relógio quando existe, senão o timer. |
+| [scripts/generate-audio.mjs](scripts/generate-audio.mjs) | `scripts/generate-voice.mjs` | Azure AI Speech / Gemini TTS, `.env`, recorte de silêncio, normalização RMS, ffmpeg; agora monta um MP3 por prática no tempo exato do player. |
+| Práticas (mapeamento 1:1, em [practices.ts](src/data/practices.ts), campo `origemFractal`) | `src/content/practices.ts` | Body Scan → **Soltar a Mandíbula** (3 min) · Sama Vritti → **Ansiedade Pré-Consulta** (2 min) · Bhramari → **Desacelerar com Zumbido Suave** (3 min) · Yoga Nidra → **Antes de Dormir** (10 min) · Zazen → **Pausa em Silêncio** (2–5 min) · Nadi Shodhana → **Respiração Alternada Nasal** (3 min, complementar, começa de pulmões vazios, sem retenção, aviso para congestão e pós-op nasal/seio maxilar). ACT/RFT só como micro-frases dentro dos roteiros. |
+| `public/models/cabeca.glb` | `public/models/tutorial/cabeca.glb` | Mesmo arquivo. |
+
+### Removido
+
+- Os 13 módulos / 107 aulas, trilhas de estudo e “sabedoria diária”.
+- Mestre IA (chat), diário de sonhos, registros emocionais longos e qualquer envio de relato a LLM.
+- Práticas contraindicadas no contexto odontológico: Simhasana, Bhastrika, Kapalabhati, kumbhakas longos, Sitali/Sitkari, Ujjayi forçado.
+- Linguagem esotérica e termos em sânscrito na interface (chakras, mantras, mudras, Svara Yoga, Spanda, Purusha, Pratibimba, Trika, Pranayama).
+- Login obrigatório, perfis de voz por usuário, Capacitor e publicação em lojas.
+- Mãos do corpo de vidro e o modelo de “visuais da cabeça” por prática.
+
+### Criado
+
+- Multi-clínica e tema por clínica: [clinics.ts](src/data/clinics.ts), [clinic.tsx](src/lib/clinic.tsx) (cores, manifesto e `theme-color` por slug).
+- Conteúdo: [postOp.ts](src/data/postOp.ts) (4 procedimentos × 3 fases + sinais de atenção), [hygiene.ts](src/data/hygiene.ts) (quadrantes, guias, lembretes), [messages.ts](src/data/messages.ts) (Envio Rápido com links diretos).
+- Telas: [Home](src/pages/Home.tsx), [PostOp](src/pages/PostOp.tsx), [Relief](src/pages/Relief.tsx) + [Player](src/pages/Player.tsx), [Hygiene](src/pages/Hygiene.tsx), [FirstVisit](src/pages/FirstVisit.tsx), [ClinicPanel](src/pages/ClinicPanel.tsx).
+- SVGs próprios em [svg.tsx](src/components/svg.tsx): monograma geométrico em bronze, arcada em 4 quadrantes (toque para pular), ondas fractais concêntricas que respiram, anel do timer.
+- [analytics.ts](src/lib/analytics.ts) (localStorage + Supabase opcional), [ics.ts](src/lib/ics.ts) (lembretes de calendário), [storage.ts](src/lib/storage.ts) (checklists locais), [links.ts](src/lib/links.ts) (WhatsApp/agenda com mensagem pronta).
+- PWA: [manifest](public/manifest.webmanifest), [sw.js](public/sw.js), ícones gerados por [build-icons.mjs](scripts/build-icons.mjs); [vercel.json](vercel.json); migração Supabase.

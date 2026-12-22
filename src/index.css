@@ -1,0 +1,288 @@
+@import "tailwindcss";
+
+/*
+ * Design system — Grafite & Bronze (padrão).
+ * Cada clínica pode sobrescrever estas variáveis em src/data/clinics.ts (clinic.theme);
+ * o ClinicProvider grava os valores no :root e a troca de tema é instantânea.
+ */
+:root {
+  --bg: #f6f6f4;
+  --surface: #ffffff;
+  --border: #e5e3df;
+  --primary: #1c1e21;
+  --on-primary: #ffffff;
+  --accent: #a88f7a;
+  --accent-strong: #7d6551;
+  --accent-soft: #efeae4;
+  --text: #23262a;
+  --muted: #666a70;
+  --alert-bg: #f9f3ec;
+  --alert-border: #d9c4ae;
+  --alert-text: #5e432c;
+  --player-bg: #1c1e21;
+
+  color-scheme: light;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-line: var(--border);
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-soft: var(--accent-soft);
+  --color-ink: var(--text);
+  --color-muted: var(--muted);
+  --color-alert-bg: var(--alert-bg);
+  --color-alert-line: var(--alert-border);
+  --color-alert-ink: var(--alert-text);
+  --color-player: var(--player-bg);
+
+  --font-serif: "Cormorant Garamond", "Cormorant", Georgia, "Times New Roman", serif;
+  --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --ease-calm: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+html,
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-feature-settings: "cv11", "ss01";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.6s var(--ease-calm);
+}
+
+body {
+  min-height: 100dvh;
+  overscroll-behavior-y: none;
+}
+
+@media (min-width: 640px) {
+  body {
+    background: color-mix(in srgb, var(--bg) 82%, var(--border));
+  }
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 12px;
+}
+
+button {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.font-serif {
+  font-feature-settings: "liga", "kern", "lnum";
+  font-variant-numeric: lining-nums;
+  letter-spacing: -0.005em;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: "tnum", "lnum";
+}
+
+/* Rótulo uppercase com tracking amplo (PORTAL DO PACIENTE). */
+.eyebrow {
+  font-size: 0.72rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+
+/* Container mobile-first com sombra externa muito sutil no desktop. */
+.app-shell {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  min-height: 100dvh;
+  margin-inline: auto;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+}
+@media (min-width: 640px) {
+  .app-shell {
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--border) 70%, transparent), 0 30px 80px -40px rgba(28, 30, 33, 0.25);
+  }
+}
+
+.safe-bottom {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}
+.safe-top {
+  padding-top: max(0.75rem, env(safe-area-inset-top));
+}
+
+/* Entrada lenta das telas. */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.rise-in {
+  animation: rise-in 0.7s var(--ease-calm) both;
+}
+.rise-in-1 { animation-delay: 0.06s; }
+.rise-in-2 { animation-delay: 0.12s; }
+.rise-in-3 { animation-delay: 0.18s; }
+.rise-in-4 { animation-delay: 0.24s; }
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.fade-in {
+  animation: fade-in 0.5s var(--ease-calm) both;
+}
+
+/* Acordeão com altura animada (grid 0fr → 1fr). */
+.accordion-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.45s var(--ease-calm);
+}
+.accordion-body[data-open="true"] {
+  grid-template-rows: 1fr;
+}
+.accordion-body > div {
+  overflow: hidden;
+}
+
+/* Checkbox editorial. */
+.check-box {
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 0.375rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--border));
+  display: grid;
+  place-items: center;
+  flex: none;
+  transition: background-color 0.25s var(--ease-calm), border-color 0.25s var(--ease-calm);
+}
+.check-box[data-checked="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+/* ── Player escuro imersivo ─────────────────────────────────────────── */
+
+.immersive {
+  --breath: 0.5;
+  background:
+    radial-gradient(120% 70% at 50% 38%, color-mix(in srgb, var(--player-bg) 88%, var(--accent)) 0%, var(--player-bg) 62%),
+    var(--player-bg);
+  color: #f4f1ec;
+}
+
+.fx-stage {
+  position: relative;
+  /* Cabe na altura da tela: o restante do player ocupa ~525px. Em telas muito baixas, rola. */
+  width: clamp(220px, min(86vw, 360px, calc((100dvh - 525px) * 300 / 340)), 360px);
+  aspect-ratio: 300 / 340;
+}
+.fx-stage canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 300 / 340;
+}
+.fx-stage .holo-gl {
+  position: absolute;
+  inset: 0;
+}
+.fx-stage canvas:not(.holo-gl) {
+  position: relative;
+}
+
+/* Ondas fractais: o tamanho acompanha o ar (--breath, de 0 a 1), gravado pelo motor a cada quadro. */
+.fractal-waves {
+  transform: scale(calc(0.84 + var(--breath) * 0.2)) rotate(calc(var(--breath) * 9deg));
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+/* Atrás do corpo de vidro: o miolo se abre para não competir com os feixes de luz. */
+.fractal-waves--behind {
+  opacity: 0.42;
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent 0 30%, rgba(0, 0, 0, 0.35) 44%, black 62%);
+  mask-image: radial-gradient(circle at 50% 50%, transparent 0 30%, rgba(0, 0, 0, 0.35) 44%, black 62%);
+}
+
+.player-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 22px;
+  background: transparent;
+}
+.player-range::-webkit-slider-runnable-track {
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--accent) var(--fill, 0%), rgba(255, 255, 255, 0.16) var(--fill, 0%));
+}
+.player-range::-moz-range-track {
+  height: 2px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.16);
+}
+.player-range::-moz-range-progress {
+  height: 2px;
+  background: var(--accent);
+}
+.player-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 12px;
+  height: 12px;
+  margin-top: -5px;
+  border-radius: 999px;
+  background: var(--accent);
+  border: 0;
+}
+.player-range::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--accent);
+  border: 0;
+}
+
+/* Arcada: transição suave do quadrante ativo. */
+.arch-quadrant path,
+.arch-quadrant rect {
+  transition: fill 0.6s var(--ease-calm), stroke 0.6s var(--ease-calm), opacity 0.6s var(--ease-calm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .fractal-waves {
+    transform: scale(calc(0.9 + var(--breath) * 0.08));
+  }
+}
