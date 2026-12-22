@@ -133,15 +133,18 @@ export type Rig = {
   ready: boolean
 }
 
+/** Contorno do vidro: lavanda-pérola fria. */
+export const GLASS_RIM: RGB = [214, 222, 255]
+
 export function makeRig(cam: Cam): Rig {
   return {
     // Cópia: a cena mexe na câmera a cada quadro a partir da constante, que não pode mudar.
     cam: {...cam, target: [...cam.target] as V3},
     pose: {belly: 0, ribs: 0, chest: 0, jaw: 0},
-    // Vidro em pérola quente sobre grafite (no Fractal, azul-gelo sobre azul-noite).
-    look: {rim: [226, 208, 186], rimK: 1.45, rimPow: 3.4, bodyK: 0.45, base: [44, 41, 38], baseK: 1, occ: 0.9, fadeTop: 2, fadeBottom: -6, alpha: 1},
-    fill: {on: 0, level: -4, bottom: -4.05, top: -1, lo: [168, 143, 122], hi: [246, 236, 222], wave: 0.02},
-    band: {on: 0, y: 0, width: 0.3, c: [214, 182, 146]},
+    // Vidro em lavanda-pérola sobre noite azulada, com brilho verde-menta.
+    look: {rim: [...GLASS_RIM] as RGB, rimK: 1.55, rimPow: 3.2, bodyK: 0.5, base: [30, 36, 66], baseK: 1, occ: 0.9, fadeTop: 2, fadeBottom: -6, alpha: 1},
+    fill: {on: 0, level: -4, bottom: -4.05, top: -1, lo: [185, 160, 255], hi: [228, 255, 244], wave: 0.02},
+    band: {on: 0, y: 0, width: 0.3, c: [108, 232, 186]},
     spots: [],
     hands: 0,
     shown: 0,

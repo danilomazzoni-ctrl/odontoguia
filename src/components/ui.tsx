@@ -1,4 +1,4 @@
-import {ChevronDown, ChevronLeft, X, Check, type LucideIcon} from 'lucide-react'
+import {ChevronDown, ChevronLeft, ChevronRight, X, Check, type LucideIcon} from 'lucide-react'
 import {useEffect, useId, useRef, useState, type ReactNode} from 'react'
 import {Link, useNavigate} from 'react-router'
 
@@ -39,19 +39,24 @@ export function Header({title, back, close, right, serif = true}: {title: string
 
 /* ── Card de navegação da Home ──────────────────────────────────────── */
 
-export function NavCard({to, icon: Icon, title, description, className = ''}: {to: string; icon: LucideIcon | ((p: {className?: string}) => ReactNode); title: string; description: string; className?: string}) {
+export type Tone = 'green' | 'lilac' | 'aqua'
+
+export function NavCard({to, icon: Icon, title, description, tone = 'green', className = ''}: {to: string; icon: LucideIcon | ((p: {className?: string}) => ReactNode); title: string; description: string; tone?: Tone; className?: string}) {
+  const vars = {'--tone': `var(--tone-${tone})`, '--tone-soft': `var(--tone-${tone}-soft)`} as React.CSSProperties
   return (
     <Link
       to={to}
-      className={`group flex min-h-[88px] items-center gap-4 rounded-2xl border border-line bg-surface px-5 py-4 transition-[border-color,transform,box-shadow] duration-500 ease-calm hover:border-accent/60 hover:shadow-[0_10px_30px_-22px_rgba(28,30,33,0.35)] active:scale-[0.995] ${className}`}
+      style={vars}
+      className={`group flex min-h-[88px] items-center gap-4 rounded-2xl border border-line bg-surface px-4 py-4 transition-[border-color,transform,box-shadow] duration-500 ease-calm hover:border-[color-mix(in_srgb,var(--tone)_45%,var(--border))] hover:shadow-[0_12px_30px_-22px_var(--tone)] active:scale-[0.995] ${className}`}
     >
-      <span className="grid size-11 shrink-0 place-items-center text-accent">
-        <Icon className="size-8" strokeWidth={STROKE} />
+      <span className="grid size-[52px] shrink-0 place-items-center rounded-2xl bg-[var(--tone-soft)] text-[var(--tone)] ring-1 ring-[color-mix(in_srgb,var(--tone)_14%,transparent)] transition-transform duration-500 ease-calm group-hover:scale-[1.04]">
+        <Icon className="size-7" strokeWidth={STROKE + 0.15} />
       </span>
-      <span className="min-w-0">
+      <span className="min-w-0 flex-1">
         <span className="block text-[1.02rem] font-semibold text-ink">{title}</span>
         <span className="mt-0.5 block text-[0.82rem] leading-snug text-muted">{description}</span>
       </span>
+      <ChevronRight className="size-[18px] shrink-0 text-[color-mix(in_srgb,var(--tone)_55%,var(--muted))] transition-transform duration-500 ease-calm group-hover:translate-x-0.5" strokeWidth={STROKE} />
     </Link>
   )
 }
@@ -182,7 +187,7 @@ export function Disclaimer({className = ''}: {className?: string}) {
 
 /* ── Botões ─────────────────────────────────────────────────────────── */
 
-const base = 'inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-3.5 text-[0.9rem] font-medium whitespace-nowrap transition-[background-color,border-color,color,transform] duration-300 active:scale-[0.99] disabled:opacity-50'
+const base = 'inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-3.5 [&>svg]:shrink-0 text-[0.9rem] font-medium whitespace-nowrap transition-[background-color,border-color,color,transform] duration-300 active:scale-[0.99] disabled:opacity-50'
 
 export const buttonClass = {
   primary: `${base} bg-primary text-on-primary hover:opacity-95`,

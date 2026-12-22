@@ -1,7 +1,7 @@
 import {clamp, follow, lerp, mix, rgba, type RGB} from '../holo/stage-canvas.ts'
-import type {Cam, V3} from '../holo/holo.ts'
+import {GLASS_RIM, type Cam, type V3} from '../holo/holo.ts'
 import type {HoloDraw} from '../holo/HoloCanvas.tsx'
-import {beam, bloom, BRONZE, CHAMPAGNE, copyCam, frame, glide, label, line3, PEARL, TAU} from '../holo/kit.ts'
+import {beam, bloom, LILAC, MINT, copyCam, frame, glide, label, line3, PEARL, TAU} from '../holo/kit.ts'
 import {airflow, F, teethArc, type Air} from './anatomy.ts'
 
 /**
@@ -10,7 +10,8 @@ import {airflow, F, teethArc, type Air} from './anatomy.ts'
  */
 
 const FACE_FADE = {fadeTop: -0.65, fadeBottom: -1.55}
-const HONEY: RGB = [232, 200, 158]
+/** Vibração do zumbido: lilás claro. */
+const HONEY: RGB = [206, 182, 255]
 
 function wavyRing(g: CanvasRenderingContext2D, cx: number, cy: number, r: number, lobes: number, depth: number, spin: number, squash = 1) {
   g.beginPath()
@@ -50,11 +51,11 @@ export function zumbido(): HoloDraw {
       // A faixa da vibração sobe dos lábios ao alto da cabeça, sem parar.
       k.band = (k.band + dt * 0.5) % 1
     }
-    rig.look.rim = mix([226, 208, 186], HONEY, 0.5 * k.hum)
+    rig.look.rim = mix(GLASS_RIM, HONEY, 0.55 * k.hum)
     Object.assign(rig.band, {on: 0.8 * k.hum, y: lerp(0.0, 1.05, k.band), width: 0.12, c: HONEY})
     rig.spots = RESONANCE.map((p, i) => ({p, r: 0.13, c: HONEY, a: 0.85 * k.points[i]}))
     // Garganta solta: só um brilho calmo, sem aperto.
-    rig.spots[3] = k.throat > 0.02 ? {p: F.glottis, r: 0.16, c: CHAMPAGNE, a: 0.5 * k.throat} : rig.spots[3]
+    rig.spots[3] = k.throat > 0.02 ? {p: F.glottis, r: 0.16, c: MINT, a: 0.5 * k.throat} : rig.spots[3]
 
     g.globalCompositeOperation = 'lighter'
     const mouth = at(RESONANCE[0])
@@ -86,8 +87,8 @@ export function zumbido(): HoloDraw {
     // Dentes afastados por dentro (vistos de frente através do vidro).
     if (k.teeth > 0.01) {
       const up = teethArc(true, 0.04).slice(9, 20), lo = teethArc(false, 0.04).slice(9, 20)
-      beam(g, line3(at, up), PEARL, 0.4, 0.42 * k.teeth)
-      beam(g, line3(at, lo), PEARL, 0.4, 0.42 * k.teeth)
+      beam(g, line3(at, up), MINT, 0.4, 0.42 * k.teeth)
+      beam(g, line3(at, lo), MINT, 0.4, 0.42 * k.teeth)
     }
     airflow(g, at, k.air, dt, s.phase === 'inhale' && !s.natural ? 10 : 0, 1, 'both')
     g.globalCompositeOperation = 'source-over'
@@ -158,14 +159,14 @@ export function alternada(): HoloDraw {
     k.closedL = follow(k.closedL, rhythmic && open === 'right' ? 1 : 0, 4, dt)
     k.closedR = follow(k.closedR, rhythmic && open === 'left' ? 1 : 0, 4, dt)
     rig.spots = [
-      {p: F.nostrilL, r: 0.07, c: CHAMPAGNE, a: 0.7 * k.left * (rhythmic ? 1 : 0.5)},
-      {p: F.nostrilR, r: 0.07, c: CHAMPAGNE, a: 0.7 * k.right * (rhythmic ? 1 : 0.5)},
+      {p: F.nostrilL, r: 0.07, c: MINT, a: 0.7 * k.left * (rhythmic ? 1 : 0.5)},
+      {p: F.nostrilR, r: 0.07, c: MINT, a: 0.7 * k.right * (rhythmic ? 1 : 0.5)},
     ]
 
     g.globalCompositeOperation = 'lighter'
     for (const side of ['left', 'right'] as const) {
       const v = side === 'left' ? k.left : k.right
-      beam(g, line3(at, chans[side]), side === 'left' ? CHAMPAGNE : BRONZE, 0.9, 0.12 + 0.4 * v)
+      beam(g, line3(at, chans[side]), side === 'left' ? MINT : LILAC, 0.9, 0.12 + 0.4 * v)
     }
     // Contas de luz pelo canal aberto: entram ao inspirar, saem ao soltar.
     if (flowing) k.spawn += dt * (s.reduced ? 2 : 5)
@@ -190,8 +191,8 @@ export function alternada(): HoloDraw {
       if (v < 0.02) continue
       const n = at(side === 'left' ? F.nostrilL : F.nostrilR)
       const x = n[0] + (side === 'left' ? 7 : -7)
-      bloom(g, x, n[1], 14, BRONZE, 0.3 * v)
-      g.strokeStyle = rgba(CHAMPAGNE, 0.55 * v)
+      bloom(g, x, n[1], 14, LILAC, 0.3 * v)
+      g.strokeStyle = rgba(MINT, 0.55 * v)
       g.lineWidth = 0.8
       g.beginPath(); g.ellipse(x, n[1] - 1, 6.5, 8, 0, 0, TAU); g.stroke()
     }

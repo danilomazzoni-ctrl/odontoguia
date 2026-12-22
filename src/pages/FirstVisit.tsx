@@ -23,7 +23,7 @@ export default function FirstVisit() {
     <main className="flex flex-1 flex-col">
       <Header title="" back={base} />
       <section className="flex flex-col items-center px-6 pt-2 text-center">
-        <ClinicMark initials={clinic.iniciaisMonograma} logoUrl={clinic.logoUrl} size={42} />
+        <ClinicMark initials={clinic.iniciaisMonograma} logoUrl={clinic.logoUrl} marca={clinic.marca} size={42} />
         <p className="eyebrow mt-3 text-ink">{clinic.nome}</p>
         <p className="mt-0.5 text-[0.78rem] text-muted">{clinicLine(clinic)}</p>
         <h1 className="mt-6 font-serif text-[2.3rem] leading-tight text-ink">Primeira Consulta</h1>

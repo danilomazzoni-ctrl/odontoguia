@@ -1,7 +1,7 @@
 import {follow, lerp, mix, rgba} from '../holo/stage-canvas.ts'
 import {BODY, NOSE_ROUTE, route3, torsoRing, type Cam, type V3} from '../holo/holo.ts'
 import type {HoloDraw} from '../holo/HoloCanvas.tsx'
-import {AMBER, beam, bloom, BRONZE, CHAMPAGNE, copyCam, frame, glide, haze, label, line3, PEARL, ringParts} from '../holo/kit.ts'
+import {beam, bloom, LILAC, MINT, copyCam, frame, glide, haze, label, line3, PEARL, ringParts} from '../holo/kit.ts'
 import {F, shoulderLine, teethArc} from './anatomy.ts'
 
 /**
@@ -34,11 +34,11 @@ export function ritmo(): HoloDraw {
     rig.pose.belly = 0.95 * b
     rig.pose.ribs = 0.65 * b
     rig.pose.chest = 0.35 * b
-    Object.assign(rig.fill, {on: 0.85 * k.fill, level: lerp(-3.95, -0.7, b), bottom: -4.05, top: -0.6, lo: BRONZE, hi: PEARL, wave: s.reduced ? 0 : 0.02})
+    Object.assign(rig.fill, {on: 0.85 * k.fill, level: lerp(-3.95, -0.7, b), bottom: -4.05, top: -0.6, lo: LILAC, hi: MINT, wave: s.reduced ? 0 : 0.02})
     rig.spots = [
-      {p: BODY.navel, r: 0.45, c: CHAMPAGNE, a: 0.5 * k.belly * (0.5 + 0.5 * b)},
-      {p: [-0.85, -0.58, -0.16], r: 0.3, c: CHAMPAGNE, a: 0.45 * k.shoulders},
-      {p: [0.8, -0.58, -0.16], r: 0.3, c: CHAMPAGNE, a: 0.45 * k.shoulders},
+      {p: BODY.navel, r: 0.45, c: MINT, a: 0.5 * k.belly * (0.5 + 0.5 * b)},
+      {p: [-0.85, -0.58, -0.16], r: 0.3, c: MINT, a: 0.45 * k.shoulders},
+      {p: [0.8, -0.58, -0.16], r: 0.3, c: MINT, a: 0.45 * k.shoulders},
     ]
 
     g.globalCompositeOperation = 'lighter'
@@ -53,7 +53,7 @@ export function ritmo(): HoloDraw {
     // O caminho do ar pelo nariz, com contas que entram e saem.
     const path: V3[] = []
     for (let i = 0; i <= 40; i++) path.push(NOSE_AIR.at(i / 40))
-    beam(g, line3(at, path), CHAMPAGNE, 0.6, 0.18)
+    beam(g, line3(at, path), MINT, 0.6, 0.18)
     const flowing = s.phase === 'inhale' || s.phase === 'exhale'
     if (flowing) k.spawn += dt * (s.reduced ? 2 : 4)
     while (k.spawn >= 1) { k.spawn -= 1; k.dots.push({u: s.phase === 'inhale' ? 0 : 1, dir: s.phase === 'inhale' ? 1 : -1}) }
@@ -68,7 +68,7 @@ export function ritmo(): HoloDraw {
     // Ombros que descem na expiração.
     if (k.shoulders > 0.02) {
       const drop = s.phase === 'exhale' ? s.phaseProgress : s.phase === 'inhale' ? 1 - s.phaseProgress : 0.5
-      beam(g, line3(at, shoulderLine(drop)), BRONZE, 0.9, 0.6 * k.shoulders)
+      beam(g, line3(at, shoulderLine(drop)), LILAC, 0.9, 0.6 * k.shoulders)
     }
     g.globalCompositeOperation = 'source-over'
 
@@ -79,7 +79,7 @@ export function ritmo(): HoloDraw {
         k.count[i] = follow(k.count[i], i <= beat ? 1 : 0.15, 8, dt)
         const x = 246, y = s.phase === 'inhale' ? 214 - i * 24 : 142 + i * 24
         g.globalCompositeOperation = 'lighter'
-        bloom(g, x, y, 10, s.phase === 'inhale' ? CHAMPAGNE : BRONZE, 0.5 * k.count[i])
+        bloom(g, x, y, 10, s.phase === 'inhale' ? MINT : LILAC, 0.5 * k.count[i])
         g.globalCompositeOperation = 'source-over'
         g.fillStyle = rgba(PEARL, 0.35 + 0.6 * k.count[i])
         g.beginPath(); g.arc(x, y, 2.2, 0, Math.PI * 2); g.fill()
@@ -135,13 +135,13 @@ export function sono(): HoloDraw {
     k.region = follow(k.region, region ? 1 : 0, 0.9, dt)
     k.fill = follow(k.fill, focus === 'peito' && !s.natural ? 1 : 0.2, 0.8, dt)
     k.teeth = follow(k.teeth, focus === 'dentes' ? 1 : 0, 1.2, dt)
-    Object.assign(rig.band, {on: 0.55 * k.on, y: k.bandY, width: region ? 0.22 : 0.3, c: CHAMPAGNE})
-    Object.assign(rig.fill, {on: 0.55 * k.fill, level: lerp(-3.95, -0.8, b), bottom: -4.05, top: -0.6, lo: BRONZE, hi: CHAMPAGNE, wave: 0.015})
+    Object.assign(rig.band, {on: 0.55 * k.on, y: k.bandY, width: region ? 0.22 : 0.3, c: MINT})
+    Object.assign(rig.fill, {on: 0.55 * k.fill, level: lerp(-3.95, -0.8, b), bottom: -4.05, top: -0.6, lo: LILAC, hi: MINT, wave: 0.015})
     rig.spots = region
-      ? [{p: region.p, r: focus === 'abdomen' || focus === 'peito' ? 0.45 : 0.18, c: CHAMPAGNE, a: 0.55 * k.region * (0.6 + 0.4 * (1 - b))}]
+      ? [{p: region.p, r: focus === 'abdomen' || focus === 'peito' ? 0.45 : 0.18, c: MINT, a: 0.55 * k.region * (0.6 + 0.4 * (1 - b))}]
       : []
-    if (focus === 'dentes') rig.spots.push({p: F.tmjL, r: 0.18, c: CHAMPAGNE, a: 0.5 * k.region})
-    if (focus === 'ombros') rig.spots.push({p: [0.8, -0.58, -0.16], r: 0.18, c: CHAMPAGNE, a: 0.55 * k.region})
+    if (focus === 'dentes') rig.spots.push({p: F.tmjL, r: 0.18, c: MINT, a: 0.5 * k.region})
+    if (focus === 'ombros') rig.spots.push({p: [0.8, -0.58, -0.16], r: 0.18, c: MINT, a: 0.55 * k.region})
 
     g.globalCompositeOperation = 'lighter'
     // Poeira de luz que desce devagar, como quem adormece.
@@ -152,16 +152,16 @@ export function sono(): HoloDraw {
       m.y += m.vy * dt
       if (m.life > 9) { k.motes.splice(i, 1); continue }
       const a = Math.sin((Math.PI * m.life) / 9)
-      bloom(g, m.x, m.y, 4, CHAMPAGNE, 0.18 * a)
+      bloom(g, m.x, m.y, 4, MINT, 0.18 * a)
     }
     if (k.teeth > 0.02) {
-      beam(g, line3(at, teethArc(true, 0.045)), PEARL, 0.45, 0.45 * k.teeth)
-      beam(g, line3(at, teethArc(false, 0.045)), PEARL, 0.45, 0.45 * k.teeth)
+      beam(g, line3(at, teethArc(true, 0.045)), MINT, 0.45, 0.45 * k.teeth)
+      beam(g, line3(at, teethArc(false, 0.045)), MINT, 0.45, 0.45 * k.teeth)
     }
-    if (focus === 'ombros') beam(g, line3(at, shoulderLine(s.phase === 'exhale' ? s.phaseProgress : 0.6)), BRONZE, 0.8, 0.45 * k.region)
+    if (focus === 'ombros') beam(g, line3(at, shoulderLine(s.phase === 'exhale' ? s.phaseProgress : 0.6)), LILAC, 0.8, 0.45 * k.region)
     // Halo grande e quente atrás do corpo, que respira.
     const c = at([-0.03, -1.6, -0.2])
-    haze(g, c[0], c[1], 120, 150, mix(BRONZE, AMBER, 0.2), 0.05 + 0.04 * b)
+    haze(g, c[0], c[1], 120, 150, mix(LILAC, MINT, 0.35), 0.05 + 0.04 * b)
     g.globalCompositeOperation = 'source-over'
     if (region) {
       const p = at(region.p)

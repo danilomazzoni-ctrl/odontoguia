@@ -1,8 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#1C1E21"/>
-  <g fill="none" stroke="#A88F7A" stroke-width="2" stroke-linejoin="round">
-    <path d="M32 9 L55 32 L32 55 L9 32 Z"/>
-    <path d="M32 19 L45 32 L32 45 L19 32 Z" opacity=".55"/>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#E9F7F0"/>
+      <stop offset="1" stop-color="#EEEAFB"/>
+    </linearGradient>
+    <linearGradient id="ln" x1="10" y1="12" x2="54" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2A9A74"/>
+      <stop offset=".55" stop-color="#2B87B0"/>
+      <stop offset="1" stop-color="#7C62D6"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#bg)"/>
+  <g transform="translate(32 33) scale(0.86) translate(-32 -36)">
+    <path d="M20.5 13.5C14 13.5 10 18.6 10 25.6c0 6.6 2.6 10.6 4.8 15.6 2.3 5.4 2.6 15.2 6.6 15.9 4 .7 5-7.4 6.6-11.6.9-2.4 2.1-3.8 4-3.8s3.1 1.4 4 3.8c1.6 4.2 2.6 12.3 6.6 11.6 4-.7 4.3-10.5 6.6-15.9 2.2-5 4.8-9 4.8-15.6 0-7-4-12.1-10.5-12.1-4.7 0-7.2 2.7-11.5 2.7s-6.8-2.7-11.5-2.7Z" fill="#fff" stroke="url(#ln)" stroke-width="3.4" stroke-linejoin="round"/>
   </g>
-  <circle cx="32" cy="32" r="3" fill="#A88F7A"/>
 </svg>

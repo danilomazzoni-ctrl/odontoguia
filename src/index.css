@@ -19,7 +19,15 @@
   --alert-bg: #f9f3ec;
   --alert-border: #d9c4ae;
   --alert-text: #5e432c;
-  --player-bg: #1c1e21;
+  --player-bg: #141b2e;
+
+  /* Tons de saúde para ícones, logo e animações sobre fundo claro (contraste AA com o branco). */
+  --tone-green: #2a9a74;
+  --tone-green-soft: #e3f4ec;
+  --tone-lilac: #7c62d6;
+  --tone-lilac-soft: #eeeafb;
+  --tone-aqua: #2b87b0;
+  --tone-aqua-soft: #e2f1f8;
 
   color-scheme: light;
   -webkit-tap-highlight-color: transparent;
@@ -156,6 +164,75 @@ button {
   animation: fade-in 0.5s var(--ease-calm) both;
 }
 
+/* ── Herói da Home: aurora suave e logo animado ─────────────────────── */
+
+.hero-aurora {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 380px;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, black 55%, transparent);
+  mask-image: linear-gradient(to bottom, black 55%, transparent);
+}
+.hero-aurora::before {
+  content: "";
+  position: absolute;
+  inset: -30% -35%;
+  background:
+    radial-gradient(28% 30% at 30% 34%, color-mix(in srgb, var(--tone-green) 26%, transparent), transparent 70%),
+    radial-gradient(26% 28% at 70% 30%, color-mix(in srgb, var(--tone-lilac) 24%, transparent), transparent 70%),
+    radial-gradient(24% 22% at 52% 62%, color-mix(in srgb, var(--tone-aqua) 16%, transparent), transparent 70%);
+  filter: blur(18px);
+  animation: aurora 22s ease-in-out infinite alternate;
+}
+
+.hero-tooth {
+  animation: tooth-float 6s ease-in-out infinite;
+}
+@keyframes tooth-float {
+  0%, 100% { transform: translateY(1.5px); }
+  50% { transform: translateY(-2.5px); }
+}
+.hero-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: halo 6s ease-out infinite;
+}
+.hero-halo-2 { animation-delay: 3s; }
+@keyframes halo {
+  0% { transform: scale(0.82); opacity: 0; }
+  20% { opacity: 0.85; }
+  100% { transform: scale(1.32); opacity: 0; }
+}
+.hero-glow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: glow 6s ease-in-out infinite;
+}
+@keyframes glow {
+  0%, 100% { transform: scale(0.92); opacity: 0.75; }
+  50% { transform: scale(1.04); opacity: 1; }
+}
+.hero-orbit {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: orbit 40s linear infinite;
+}
+@keyframes orbit {
+  to { transform: rotate(360deg); }
+}
+.hero-sparkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sparkle 3.2s ease-in-out infinite;
+}
+.hero-sparkle-2 { animation-delay: 1.6s; }
+@keyframes sparkle {
+  0%, 100% { opacity: 0.35; scale: 0.6; }
+  50% { opacity: 1; scale: 1; }
+}
+
 /* Acordeão com altura animada (grid 0fr → 1fr). */
 .accordion-body {
   display: grid;
@@ -190,10 +267,36 @@ button {
 
 .immersive {
   --breath: 0.5;
+  /* Paleta luminosa do player: verde-menta, lilás e água-clara sobre noite azulada. */
+  --fx-mint: #6ce8ba;
+  --fx-lilac: #b9a0ff;
+  --fx-aqua: #86dbfa;
+  --fx-ink: #141a2b;
+  --accent: var(--fx-mint);
   background:
-    radial-gradient(120% 70% at 50% 38%, color-mix(in srgb, var(--player-bg) 88%, var(--accent)) 0%, var(--player-bg) 62%),
-    var(--player-bg);
-  color: #f4f1ec;
+    radial-gradient(90% 55% at 50% 36%, rgba(134, 219, 250, 0.14), transparent 70%),
+    linear-gradient(180deg, color-mix(in srgb, var(--player-bg) 78%, #4a3c8c) 0%, var(--player-bg) 52%, color-mix(in srgb, var(--player-bg) 80%, #1f5a50) 100%);
+  color: #f4f6ff;
+  isolation: isolate;
+}
+/* Aurora que deriva devagar atrás de tudo. */
+.immersive::before {
+  content: "";
+  position: fixed;
+  inset: -25%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(32% 26% at 26% 24%, rgba(185, 160, 255, 0.42), transparent 70%),
+    radial-gradient(30% 24% at 76% 70%, rgba(108, 232, 186, 0.32), transparent 70%),
+    radial-gradient(26% 22% at 70% 22%, rgba(134, 219, 250, 0.22), transparent 70%),
+    radial-gradient(28% 20% at 30% 82%, rgba(255, 158, 199, 0.14), transparent 70%);
+  filter: blur(24px);
+  animation: aurora 26s ease-in-out infinite alternate;
+}
+@keyframes aurora {
+  from { transform: translate3d(-3%, -2%, 0) rotate(0deg) scale(1); }
+  to { transform: translate3d(3%, 3%, 0) rotate(10deg) scale(1.08); }
 }
 
 .fx-stage {
@@ -224,7 +327,7 @@ button {
 }
 /* Atrás do corpo de vidro: o miolo se abre para não competir com os feixes de luz. */
 .fractal-waves--behind {
-  opacity: 0.42;
+  opacity: 0.6;
   -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent 0 30%, rgba(0, 0, 0, 0.35) 44%, black 62%);
   mask-image: radial-gradient(circle at 50% 50%, transparent 0 30%, rgba(0, 0, 0, 0.35) 44%, black 62%);
 }
@@ -239,7 +342,9 @@ button {
 .player-range::-webkit-slider-runnable-track {
   height: 2px;
   border-radius: 2px;
-  background: linear-gradient(to right, var(--accent) var(--fill, 0%), rgba(255, 255, 255, 0.16) var(--fill, 0%));
+  background:
+    linear-gradient(to right, var(--fx-lilac, var(--accent)), var(--fx-mint, var(--accent))) 0 0 / var(--fill, 0%) 100% no-repeat,
+    rgba(255, 255, 255, 0.16);
 }
 .player-range::-moz-range-track {
   height: 2px;
@@ -248,7 +353,7 @@ button {
 }
 .player-range::-moz-range-progress {
   height: 2px;
-  background: var(--accent);
+  background: linear-gradient(to right, var(--fx-lilac, var(--accent)), var(--fx-mint, var(--accent)));
 }
 .player-range::-webkit-slider-thumb {
   -webkit-appearance: none;
@@ -258,6 +363,7 @@ button {
   border-radius: 999px;
   background: var(--accent);
   border: 0;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent), 0 0 14px color-mix(in srgb, var(--accent) 70%, transparent);
 }
 .player-range::-moz-range-thumb {
   width: 12px;

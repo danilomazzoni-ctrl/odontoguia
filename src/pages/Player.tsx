@@ -76,7 +76,7 @@ export default function Player({practice, onClose}: {practice: Practice; onClose
     >
       <div className="mx-auto flex min-h-full w-full max-w-[440px] flex-col">
         {/* Topo */}
-        <header className="safe-top flex h-14 shrink-0 items-center border-b border-white/8 px-2">
+        <header className="safe-top flex h-14 shrink-0 items-center border-b border-white/10 px-2">
           <button onClick={onClose} className="grid size-11 place-items-center rounded-full text-white/85 hover:bg-white/5" aria-label="Voltar ao Alívio Somático">
             <ChevronLeft strokeWidth={STROKE} className="size-6" />
           </button>
@@ -113,7 +113,7 @@ export default function Player({practice, onClose}: {practice: Practice; onClose
         {/* Título */}
         <div className="mt-3 shrink-0 px-6 text-center">
           <h2 className="font-serif text-[1.9rem] leading-[1.12] font-normal text-balance text-white">{practice.titulo}</h2>
-          <p className="mt-0.5 text-[0.86rem] text-[color-mix(in_srgb,var(--accent)_70%,#fff)]">{practice.tipo} • {durationLabel}</p>
+          <p className="mt-0.5 text-[0.86rem] text-[color-mix(in_srgb,var(--fx-lilac)_75%,#fff)]">{practice.tipo} • {durationLabel}</p>
         </div>
 
         {/* Legenda da etapa */}
@@ -129,7 +129,7 @@ export default function Player({practice, onClose}: {practice: Practice; onClose
                   role="radio"
                   aria-checked={m === minutes}
                   onClick={() => setMinutes(m)}
-                  className={`min-h-11 min-w-12 rounded-full border px-3 text-[0.82rem] tabular transition-colors ${m === minutes ? 'border-accent bg-accent text-white' : 'border-white/15 text-white/70 hover:text-white'}`}
+                  className={`min-h-11 min-w-12 rounded-full border px-3 text-[0.82rem] tabular transition-colors ${m === minutes ? 'border-accent bg-accent font-medium text-[var(--fx-ink)]' : 'border-white/15 text-white/70 hover:text-white'}`}
                 >
                   {m} min
                 </button>
@@ -166,7 +166,7 @@ export default function Player({practice, onClose}: {practice: Practice; onClose
           <button
             onClick={toggle}
             disabled={!warned}
-            className="grid size-[68px] place-items-center rounded-full bg-accent text-white shadow-[0_12px_40px_-14px_var(--accent)] transition-transform duration-300 active:scale-95 disabled:opacity-40"
+            className="grid size-[68px] place-items-center rounded-full bg-[linear-gradient(135deg,var(--fx-lilac),var(--fx-mint))] text-[var(--fx-ink)] shadow-[0_0_0_6px_rgba(185,160,255,0.12),0_14px_44px_-10px_rgba(108,232,186,0.55)] transition-transform duration-300 active:scale-95 disabled:opacity-40"
             aria-label={playing ? 'Pausar' : finished ? 'Repetir' : 'Tocar'}
           >
             {playing ? <Pause className="size-7" fill="currentColor" strokeWidth={0} /> : <Play className="ml-1 size-7" fill="currentColor" strokeWidth={0} />}
@@ -210,7 +210,7 @@ export default function Player({practice, onClose}: {practice: Practice; onClose
             <p className="mt-2 text-[0.88rem] leading-relaxed text-white/75">{practice.aviso}</p>
             <div className="mt-4 grid grid-cols-2 gap-2.5">
               <button onClick={onClose} className="min-h-12 rounded-xl border border-white/15 text-[0.9rem] text-white/85 hover:bg-white/5">Pular</button>
-              <button onClick={() => setWarned(true)} className="min-h-12 rounded-xl bg-accent text-[0.9rem] font-medium text-white">Entendi, continuar</button>
+              <button onClick={() => setWarned(true)} className="min-h-12 rounded-xl bg-accent text-[0.9rem] font-medium text-[var(--fx-ink)]">Entendi, continuar</button>
             </div>
           </div>
         </div>
@@ -224,7 +224,7 @@ export default function Player({practice, onClose}: {practice: Practice; onClose
             <p className="mt-1 text-[0.82rem] text-white/65">Volte a ela sempre que notar o aperto.</p>
             <div className="mt-4 flex justify-center gap-2.5">
               <button onClick={() => session.play()} className="min-h-11 rounded-xl border border-white/15 px-4 text-[0.86rem] hover:bg-white/5">Repetir</button>
-              <button onClick={onClose} className="min-h-11 rounded-xl bg-accent px-4 text-[0.86rem] font-medium">Concluir</button>
+              <button onClick={onClose} className="min-h-11 rounded-xl bg-accent px-4 text-[0.86rem] font-medium text-[var(--fx-ink)]">Concluir</button>
             </div>
           </div>
         </div>

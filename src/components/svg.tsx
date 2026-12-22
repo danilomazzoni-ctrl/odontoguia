@@ -1,4 +1,4 @@
-import {useMemo} from 'react'
+import {useId, useMemo} from 'react'
 import type {QuadrantId} from '../data/hygiene.ts'
 
 /* ── Monograma geométrico ───────────────────────────────────────────── */
@@ -31,20 +31,100 @@ export function Monogram({initials, size = 44, className = ''}: {initials: strin
   )
 }
 
-/** Marca da clínica: logo, se houver, ou o monograma. */
-export function ClinicMark({initials, logoUrl, size = 44}: {initials: string; logoUrl?: string; size?: number}) {
+/* ── Logo: dente ────────────────────────────────────────────────────── */
+
+/** Contorno de um dente (coroa e duas raízes), centrado em (32, 36) numa caixa de 64. */
+const TOOTH = 'M20.5 13.5C14 13.5 10 18.6 10 25.6c0 6.6 2.6 10.6 4.8 15.6 2.3 5.4 2.6 15.2 6.6 15.9 4 .7 5-7.4 6.6-11.6.9-2.4 2.1-3.8 4-3.8s3.1 1.4 4 3.8c1.6 4.2 2.6 12.3 6.6 11.6 4-.7 4.3-10.5 6.6-15.9 2.2-5 4.8-9 4.8-15.6 0-7-4-12.1-10.5-12.1-4.7 0-7.2 2.7-11.5 2.7s-6.8-2.7-11.5-2.7Z'
+/** Brilho de quatro pontas. */
+const SPARKLE = 'M0 -6C.5 -1.6 1.6 -.5 6 0 1.6 .5 .5 1.6 0 6 -.5 1.6 -1.6 .5 -6 0 -1.6 -.5 -.5 -1.6 0 -6Z'
+
+function ToothGlyph({id}: {id: string}) {
+  return (
+    <>
+      <defs>
+        <linearGradient id={`${id}-stroke`} x1="10" y1="12" x2="54" y2="58" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="var(--tone-green)" />
+          <stop offset="55%" stopColor="var(--tone-aqua)" />
+          <stop offset="100%" stopColor="var(--tone-lilac)" />
+        </linearGradient>
+        <linearGradient id={`${id}-fill`} x1="16" y1="12" x2="48" y2="56" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#ffffff" />
+          <stop offset="100%" stopColor="var(--tone-lilac-soft)" />
+        </linearGradient>
+      </defs>
+      <path d={TOOTH} fill={`url(#${id}-fill)`} stroke={`url(#${id}-stroke)`} strokeWidth="2.2" strokeLinejoin="round" />
+      {/* Reflexo na coroa e linha de sorriso discreta */}
+      <path d="M17.5 23.5c.6-3.4 3-5.4 6.4-5.4" fill="none" stroke="var(--tone-green)" strokeOpacity="0.55" strokeWidth="1.8" strokeLinecap="round" />
+      <path d="M25 29.5c2 1.8 4.4 2.7 7 2.7s5-.9 7-2.7" fill="none" stroke="var(--tone-lilac)" strokeOpacity="0.5" strokeWidth="1.5" strokeLinecap="round" />
+    </>
+  )
+}
+
+/** Logo do portal: dente em traço verde → lilás, com brilho. Estático (cabeçalhos). */
+export function ToothMark({size = 44, className = ''}: {size?: number; className?: string}) {
+  const id = useId().replace(/:/g, '')
+  return (
+    <svg width={size} height={size} viewBox="0 0 64 64" className={className} role="img" aria-label="Logo: dente">
+      <ToothGlyph id={id} />
+      <path d={SPARKLE} transform="translate(52 12) scale(0.9)" fill="var(--tone-lilac)" />
+    </svg>
+  )
+}
+
+/**
+ * Logo animado do herói: o dente flutua devagar, dois halos se expandem como uma respiração
+ * e o brilho pisca. Com movimento reduzido, fica parado.
+ */
+export function HeroMark({size = 112, logoUrl}: {size?: number; logoUrl?: string}) {
+  const id = useId().replace(/:/g, '')
+  return (
+    <div className="hero-mark relative grid place-items-center" style={{width: size, height: size}}>
+      <svg viewBox="0 0 120 120" className="absolute inset-0 h-full w-full" aria-hidden="true">
+        <defs>
+          <linearGradient id={`${id}-ring`} x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="var(--tone-green)" />
+            <stop offset="100%" stopColor="var(--tone-lilac)" />
+          </linearGradient>
+          <radialGradient id={`${id}-glow`} cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="var(--tone-green-soft)" stopOpacity="1" />
+            <stop offset="70%" stopColor="var(--tone-lilac-soft)" stopOpacity="0.7" />
+            <stop offset="100%" stopColor="var(--tone-lilac-soft)" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        <circle cx="60" cy="60" r="44" fill={`url(#${id}-glow)`} className="hero-glow" />
+        <circle cx="60" cy="60" r="34" fill="none" stroke={`url(#${id}-ring)`} strokeWidth="1" className="hero-halo" />
+        <circle cx="60" cy="60" r="34" fill="none" stroke={`url(#${id}-ring)`} strokeWidth="1" className="hero-halo hero-halo-2" />
+        <circle cx="60" cy="60" r="31" fill="none" stroke={`url(#${id}-ring)`} strokeOpacity="0.35" strokeWidth="0.8" strokeDasharray="1.5 4" className="hero-orbit" />
+      </svg>
+      {logoUrl ? (
+        <img src={logoUrl} alt="" className="relative object-contain" style={{width: size * 0.42, height: size * 0.42}} />
+      ) : (
+        <svg viewBox="0 0 64 64" className="hero-tooth relative" style={{width: size * 0.46, height: size * 0.46}} role="img" aria-label="Logo: dente">
+          <ToothGlyph id={id} />
+          <path d={SPARKLE} transform="translate(53 11)" fill="var(--tone-lilac)" className="hero-sparkle" />
+          <path d={SPARKLE} transform="translate(8 50) scale(0.55)" fill="var(--tone-green)" className="hero-sparkle hero-sparkle-2" />
+        </svg>
+      )}
+    </div>
+  )
+}
+
+/** Marca da clínica: logo próprio, se houver; senão o dente (ou o monograma, se a clínica preferir). */
+export function ClinicMark({initials, logoUrl, size = 44, marca = 'dente'}: {initials: string; logoUrl?: string; size?: number; marca?: 'dente' | 'monograma'}) {
   if (logoUrl) return <img src={logoUrl} alt="" width={size} height={size} className="object-contain" style={{width: size, height: size}} />
-  return <Monogram initials={initials} size={size} />
+  if (marca === 'monograma') return <Monogram initials={initials} size={size} />
+  return <ToothMark size={size} />
 }
 
 /* ── Ondas fractais concêntricas ────────────────────────────────────── */
 
 /**
- * Roseta de ondas concêntricas ultrafinas em bronze: cada anel é uma curva fechada com lóbulos
- * que giram um pouco a cada nível, formando o padrão fractal do player. A respiração mexe no
- * tamanho via CSS (--breath, gravado pelo motor a cada quadro).
+ * Roseta de ondas concêntricas ultrafinas em gradiente lilás → verde-menta: cada anel é uma curva
+ * fechada com lóbulos que giram um pouco a cada nível, formando o padrão fractal do player.
+ * A respiração mexe no tamanho via CSS (--breath, gravado pelo motor a cada quadro).
  */
 export function FractalWaves({rings = 34, lobes = 9, className = '', behind = false}: {rings?: number; lobes?: number; className?: string; behind?: boolean}) {
+  const id = useId().replace(/:/g, '')
   const paths = useMemo(() => {
     const out: {d: string; o: number; w: number}[] = []
     for (let i = 0; i < rings; i++) {
@@ -61,21 +141,26 @@ export function FractalWaves({rings = 34, lobes = 9, className = '', behind = fa
         const y = 160 + Math.sin(a) * rr
         d += (j ? 'L' : 'M') + x.toFixed(2) + ' ' + y.toFixed(2)
       }
-      out.push({d: d + 'Z', o: 0.18 + 0.62 * Math.sin(Math.PI * Math.pow(k, 0.85)), w: 0.55 + 0.35 * (1 - k)})
+      out.push({d: d + 'Z', o: 0.22 + 0.7 * Math.sin(Math.PI * Math.pow(k, 0.85)), w: 0.6 + 0.4 * (1 - k)})
     }
     return out
   }, [rings, lobes])
   return (
     <svg viewBox="0 0 320 320" className={`fractal-waves ${behind ? 'fractal-waves--behind' : ''} ${className}`} aria-hidden="true">
       <defs>
-        <radialGradient id="fw-core" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="var(--accent)" stopOpacity="0.28" />
-          <stop offset="45%" stopColor="var(--accent)" stopOpacity="0.06" />
-          <stop offset="100%" stopColor="var(--accent)" stopOpacity="0" />
+        <radialGradient id={`${id}-core`} cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#86dbfa" stopOpacity="0.34" />
+          <stop offset="40%" stopColor="#b9a0ff" stopOpacity="0.12" />
+          <stop offset="100%" stopColor="#6ce8ba" stopOpacity="0" />
         </radialGradient>
+        <linearGradient id={`${id}-line`} x1="40" y1="20" x2="280" y2="300" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#c9b4ff" />
+          <stop offset="50%" stopColor="#9fd8ff" />
+          <stop offset="100%" stopColor="#6ce8ba" />
+        </linearGradient>
       </defs>
-      <circle cx="160" cy="160" r="160" fill="url(#fw-core)" />
-      <g fill="none" stroke="var(--accent)">
+      <circle cx="160" cy="160" r="160" fill={`url(#${id}-core)`} />
+      <g fill="none" stroke={`url(#${id}-line)`}>
         {paths.map((p, i) => (
           <path key={i} d={p.d} strokeOpacity={p.o} strokeWidth={p.w} />
         ))}
@@ -83,9 +168,9 @@ export function FractalWaves({rings = 34, lobes = 9, className = '', behind = fa
       {!behind && <path
         d="M160 128 L187.7 144 L187.7 176 L160 192 L132.3 176 L132.3 144 Z"
         fill="var(--player-bg)"
-        stroke="var(--accent)"
-        strokeOpacity="0.5"
-        strokeWidth="0.7"
+        stroke="#6ce8ba"
+        strokeOpacity="0.7"
+        strokeWidth="0.8"
       />}
     </svg>
   )
@@ -151,7 +236,7 @@ export function ArchDiagram({active, onSelect, className = ''}: {active: Quadran
             onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelect?.(q) } }}
             style={{cursor: onSelect ? 'pointer' : undefined, outline: 'none'}}
           >
-            <path d={hit[q]} fill={on ? 'var(--accent-soft)' : 'transparent'} opacity={on ? 0.9 : 0} />
+            <path d={hit[q]} fill={on ? 'var(--tone-green-soft)' : 'transparent'} opacity={on ? 1 : 0} />
             {QUADRANT_TEETH[q].map((t, i) => (
               <rect
                 key={i}
@@ -162,8 +247,8 @@ export function ArchDiagram({active, onSelect, className = ''}: {active: Quadran
                 rx={i < 3 ? 4 : 3.4}
                 transform={`rotate(${t.rot} ${t.x} ${t.y})`}
                 fill={on ? 'var(--surface)' : 'var(--surface)'}
-                stroke={on ? 'var(--accent)' : 'color-mix(in srgb, var(--muted) 45%, var(--border))'}
-                strokeWidth={on ? 1.1 : 0.8}
+                stroke={on ? 'var(--tone-green)' : 'color-mix(in srgb, var(--muted) 45%, var(--border))'}
+                strokeWidth={on ? 1.3 : 0.8}
               />
             ))}
           </g>
@@ -185,8 +270,9 @@ export function ArchDiagram({active, onSelect, className = ''}: {active: Quadran
 
 /* ── Anel do timer ──────────────────────────────────────────────────── */
 
-/** Anel circular ultrafino: trilho em cinza, progresso em bronze e anel interno em carvão. */
+/** Anel circular ultrafino: trilho em cinza, progresso em gradiente lilás → verde e anel interno em carvão. */
 export function RingTimer({progress, children, size = 220}: {progress: number; children?: React.ReactNode; size?: number}) {
+  const id = useId().replace(/:/g, '')
   const r = 100
   const c = 2 * Math.PI * r
   const inner = 88
@@ -194,9 +280,15 @@ export function RingTimer({progress, children, size = 220}: {progress: number; c
   return (
     <div className="relative grid place-items-center" style={{width: size, height: size}}>
       <svg viewBox="0 0 220 220" className="absolute inset-0 h-full w-full -rotate-90" aria-hidden="true">
+        <defs>
+          <linearGradient id={`${id}-ring`} x1="10" y1="10" x2="210" y2="210" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="var(--tone-lilac)" />
+            <stop offset="100%" stopColor="var(--tone-green)" />
+          </linearGradient>
+        </defs>
         <circle cx="110" cy="110" r={r} fill="none" stroke="var(--border)" strokeWidth="2" />
         <circle
-          cx="110" cy="110" r={r} fill="none" stroke="var(--accent)" strokeWidth="2.4" strokeLinecap="round"
+          cx="110" cy="110" r={r} fill="none" stroke={`url(#${id}-ring)`} strokeWidth="3" strokeLinecap="round"
           strokeDasharray={c} strokeDashoffset={c * (1 - progress)}
           style={{transition: 'stroke-dashoffset 0.06s linear'}}
         />

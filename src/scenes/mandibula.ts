@@ -1,7 +1,7 @@
 import {follow, lerp, mix, rgba} from '../holo/stage-canvas.ts'
-import type {Cam, V3} from '../holo/holo.ts'
+import {GLASS_RIM, type Cam, type V3} from '../holo/holo.ts'
 import type {HoloDraw} from '../holo/HoloCanvas.tsx'
-import {AMBER, beam, bloom, BRONZE, CHAMPAGNE, copyCam, frame, glide, label, line3, PEARL, TAU} from '../holo/kit.ts'
+import {ROSE, beam, bloom, LILAC, MINT, copyCam, frame, glide, label, line3, PEARL, TAU} from '../holo/kit.ts'
 import {airflow, F, masseterFibers, NAPE_LINE, shoulderLine, teethArc, teethTicks, temporalFibers, tongueCurve, type Air} from './anatomy.ts'
 
 /**
@@ -61,18 +61,18 @@ export function mandibula(): HoloDraw {
     const inhale = s.phase === 'inhale'
 
     // Vidro: contorno em pérola; mais quente quando um músculo está em foco.
-    rig.look.rim = mix([226, 208, 186], [236, 196, 150], 0.4 * Math.max(k.mass, k.temp))
+    rig.look.rim = mix(GLASS_RIM, ROSE, 0.35 * Math.max(k.mass, k.temp))
     Object.assign(rig.look, {fadeTop: 2, fadeBottom: lerp(-1.4, -0.95, k.shoulders), rimK: 1.4})
     if (k.shoulders > 0.02) Object.assign(rig.look, {fadeBottom: -1.6})
     // Faixa de varredura na chegada: desce do alto da cabeça ao queixo.
     const scanY = 1.05 - ((t * 0.16) % 1.35)
-    Object.assign(rig.band, {on: 0.7 * k.scan, y: scanY, width: 0.1, c: CHAMPAGNE})
+    Object.assign(rig.band, {on: 0.7 * k.scan, y: scanY, width: 0.1, c: MINT})
     const breath = s.breath
     rig.spots = [
-      {p: F.massR, r: 0.16, c: AMBER, a: k.mass * (0.35 + 0.45 * (exhale ? 1 - s.phaseProgress : breath))},
-      {p: F.massL, r: 0.16, c: AMBER, a: k.mass * 0.4},
-      {p: F.tempR, r: 0.17, c: AMBER, a: k.temp * (0.35 + 0.45 * (exhale ? 1 - s.phaseProgress : breath))},
-      {p: F.nape, r: 0.22, c: CHAMPAGNE, a: k.shoulders * 0.6},
+      {p: F.massR, r: 0.16, c: ROSE, a: k.mass * (0.35 + 0.45 * (exhale ? 1 - s.phaseProgress : breath))},
+      {p: F.massL, r: 0.16, c: ROSE, a: k.mass * 0.4},
+      {p: F.tempR, r: 0.17, c: ROSE, a: k.temp * (0.35 + 0.45 * (exhale ? 1 - s.phaseProgress : breath))},
+      {p: F.nape, r: 0.22, c: MINT, a: k.shoulders * 0.6},
     ]
 
     g.globalCompositeOperation = 'lighter'
@@ -80,7 +80,7 @@ export function mandibula(): HoloDraw {
     // Lábios: linha de luz, encostados de leve.
     if (k.lips > 0.01) {
       const lips = line3(at, [F.lipR, [-0.05, 0.074, 0.556], F.lipMid, [0.005, 0.074, 0.552], F.lipL])
-      beam(g, lips, CHAMPAGNE, 0.55, 0.75 * k.lips)
+      beam(g, lips, MINT, 0.55, 0.75 * k.lips)
       const m = at(F.lipMid)
       bloom(g, m[0], m[1], 16, PEARL, 0.18 * k.lips)
     }
@@ -90,8 +90,8 @@ export function mandibula(): HoloDraw {
       const gap = 0.045 * k.gap
       const upper = line3(at, teethArc(true, gap))
       const lower = line3(at, teethArc(false, gap))
-      beam(g, upper, PEARL, 0.45, 0.55 * k.teeth)
-      beam(g, lower, PEARL, 0.45, 0.55 * k.teeth)
+      beam(g, upper, MINT, 0.45, 0.55 * k.teeth)
+      beam(g, lower, MINT, 0.45, 0.55 * k.teeth)
       g.strokeStyle = rgba(PEARL, 0.28 * k.teeth)
       g.lineWidth = 0.6
       for (const upperRow of [true, false]) {
@@ -106,17 +106,17 @@ export function mandibula(): HoloDraw {
       const glowA = 0.18 + 0.12 * Math.sin(t * 1.4)
       for (let i = 4; i <= 24; i += 4) {
         const a = at(front[i]), b = at(fl[i])
-        bloom(g, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 6 + 6 * k.gap, CHAMPAGNE, glowA * k.teeth * k.gap)
+        bloom(g, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 6 + 6 * k.gap, MINT, glowA * k.teeth * k.gap)
       }
     }
 
     // Língua em corte, com a ponta no céu da boca.
     if (k.tongue > 0.01) {
       const curve = tongueCurve(k.lift)
-      beam(g, line3(at, curve), BRONZE, 1.1, 0.6 * k.tongue)
+      beam(g, line3(at, curve), LILAC, 1.1, 0.6 * k.tongue)
       const tip = at(curve[curve.length - 1])
       const pulse = 0.5 + 0.5 * Math.sin(t * 2.2)
-      bloom(g, tip[0], tip[1], 9 + 4 * pulse, CHAMPAGNE, 0.55 * k.tongue * k.lift)
+      bloom(g, tip[0], tip[1], 9 + 4 * pulse, MINT, 0.55 * k.tongue * k.lift)
       bloom(g, tip[0], tip[1], 2.5, PEARL, 0.9 * k.tongue * k.lift)
     }
 
@@ -129,7 +129,7 @@ export function mandibula(): HoloDraw {
     for (const [v, fibers, center] of fiberSets) {
       if (v < 0.01) continue
       // Tensão (âmbar) na inspiração, alívio (champagne) ao soltar o ar.
-      const c = mix(AMBER, CHAMPAGNE, exhale ? s.phaseProgress : 1 - breath)
+      const c = mix(ROSE, MINT, exhale ? s.phaseProgress : 1 - breath)
       fibers.forEach((f, i) => {
         const path = line3(at, f)
         beam(g, path, c, 0.4, (0.35 + 0.25 * Math.sin(t * 1.3 + i)) * v)
@@ -152,16 +152,16 @@ export function mandibula(): HoloDraw {
       r.r += dt * 14
       const life = 1 - r.r / 46
       if (life <= 0) { k.ripples.splice(i, 1); continue }
-      g.strokeStyle = rgba(CHAMPAGNE, 0.45 * life * Math.max(k.mass, k.temp))
+      g.strokeStyle = rgba(MINT, 0.45 * life * Math.max(k.mass, k.temp))
       g.lineWidth = 0.7
       g.beginPath(); g.ellipse(r.x, r.y, r.r, r.r * 1.25, -0.25, 0, TAU); g.stroke()
     }
 
     // Nuca e ombros: a luz desce pela nuca e os ombros caem na expiração.
     if (k.shoulders > 0.01) {
-      beam(g, line3(at, NAPE_LINE), CHAMPAGNE, 0.7, 0.55 * k.shoulders)
+      beam(g, line3(at, NAPE_LINE), MINT, 0.7, 0.55 * k.shoulders)
       const drop = exhale ? s.phaseProgress : inhale ? 1 - s.phaseProgress : 0.5
-      beam(g, line3(at, shoulderLine(drop)), BRONZE, 0.9, 0.7 * k.shoulders)
+      beam(g, line3(at, shoulderLine(drop)), LILAC, 0.9, 0.7 * k.shoulders)
       const u = (t * 0.25) % 1
       const pts = NAPE_LINE
       const idx = Math.min(pts.length - 2, Math.floor(u * (pts.length - 1)))
@@ -170,7 +170,7 @@ export function mandibula(): HoloDraw {
       bloom(g, p[0], p[1], 10, PEARL, 0.4 * k.shoulders)
       for (const sx of [0, 6]) {
         const q = at(shoulderLine(drop)[sx])
-        bloom(g, q[0], q[1], 14, BRONZE, 0.25 * k.shoulders)
+        bloom(g, q[0], q[1], 14, LILAC, 0.25 * k.shoulders)
       }
     }
 

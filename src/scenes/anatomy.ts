@@ -1,5 +1,5 @@
 import {JAW_PIVOT, type V3} from '../holo/holo.ts'
-import {bloom, PEARL, type At} from '../holo/kit.ts'
+import {AQUA, bloom, type At} from '../holo/kit.ts'
 import {rgba, type RGB} from '../holo/stage-canvas.ts'
 
 /**
@@ -126,7 +126,7 @@ export type Air = {x: number; y: number; vx: number; vy: number; life: number; m
  */
 export function airflow(
   g: CanvasRenderingContext2D, at: At, list: Air[], dt: number, rate: number,
-  dir: 1 | -1, which: 'left' | 'right' | 'both', c: RGB = PEARL,
+  dir: 1 | -1, which: 'left' | 'right' | 'both', c: RGB = AQUA,
 ) {
   const nost = which === 'both' ? [F.nostrilR, F.nostrilL] : which === 'right' ? [F.nostrilR] : [F.nostrilL]
   if (Math.random() < rate * dt) {

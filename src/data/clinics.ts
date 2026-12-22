@@ -29,10 +29,12 @@ export type Clinic = {
   aliases?: string[]
   nome: string
   subtitulo: string
-  /** Duas ou três letras para o monograma geométrico. */
+  /** Duas ou três letras para o monograma geométrico (quando marca = 'monograma'). */
   iniciaisMonograma: string
-  /** Logo opcional (SVG/PNG em /public ou URL). Quando existe, substitui o monograma. */
+  /** Logo opcional (SVG/PNG em /public ou URL). Quando existe, substitui o dente. */
   logoUrl?: string
+  /** Marca sem logo próprio: o dente do portal (padrão) ou o monograma com as iniciais. */
+  marca?: 'dente' | 'monograma'
   /** Somente dígitos, com DDI e DDD (ex.: 5511999990000). */
   whatsapp: string
   /** Link da agenda online. Vazio: o botão abre o WhatsApp pedindo um horário. */
@@ -60,7 +62,7 @@ export const DEFAULT_THEME: ClinicTheme = {
   alertBg: '#F9F3EC',
   alertBorder: '#D9C4AE',
   alertText: '#5E432C',
-  playerBg: '#1C1E21',
+  playerBg: '#141B2E',
 }
 
 export const clinics: Record<string, Clinic> = {

@@ -4,22 +4,29 @@ import {add3, type Cam, type Projected, type Rig, type V3} from './holo.ts'
 /**
  * Peças de desenho das cenas de luz, reaproveitadas do Fractal (scene-kit.tsx e HoloBody.tsx):
  * neon em camadas (beam), brilho pronto (bloom), névoa (haze), linhas 3D projetadas e a câmera
- * que balança. Paleta trocada para Grafite & Bronze.
+ * que balança. Paleta verde-menta e lilás.
  */
 
 export const TAU = Math.PI * 2
 
 export const WHITE: RGB = [255, 255, 255]
-/** Bronze fosco do tema (#A88F7A). */
-export const BRONZE: RGB = [168, 143, 122]
-/** Bronze claro, para feixes sobre o grafite. */
-export const CHAMPAGNE: RGB = [222, 196, 164]
-/** Pérola quente, para o miolo dos feixes e as legendas. */
-export const PEARL: RGB = [246, 240, 231]
-/** Âmbar suave, para "aperto que se desfaz". */
-export const AMBER: RGB = [232, 176, 120]
-/** Cinza-quente das linhas-guia. */
-export const ASH: RGB = [190, 182, 172]
+/*
+ * Paleta luminosa das cenas (verde e lilás sobre noite azulada):
+ * MINT é o feixe principal (alívio, ar que entra), LILAC o secundário (estrutura, ritmo),
+ * ROSE marca o aperto que se desfaz em MINT, AQUA o fluxo de ar e PEARL o miolo das luzes.
+ */
+/** Verde-menta vivo (#6CE8BA). */
+export const MINT: RGB = [108, 232, 186]
+/** Lilás luminoso (#B9A0FF). */
+export const LILAC: RGB = [185, 160, 255]
+/** Rosa suave, para o "aperto" antes de soltar (#FF9EC7). */
+export const ROSE: RGB = [255, 158, 199]
+/** Água-clara, para o ar passando (#86DBFA). */
+export const AQUA: RGB = [134, 219, 250]
+/** Pérola fria, para o miolo dos feixes e as legendas. */
+export const PEARL: RGB = [242, 248, 255]
+/** Cinza-lavanda das linhas-guia. */
+export const ASH: RGB = [188, 190, 220]
 
 export type At = (p: V3) => Projected
 
@@ -28,10 +35,10 @@ export function beam(g: CanvasRenderingContext2D, path: Path2D, c: RGB, w: numbe
   if (a <= 0.004) return
   g.lineCap = 'round'
   g.lineJoin = 'round'
-  g.strokeStyle = rgba(c, a * 0.07)
+  g.strokeStyle = rgba(c, a * 0.1)
   g.lineWidth = w * 10
   g.stroke(path)
-  g.strokeStyle = rgba(c, a * 0.2)
+  g.strokeStyle = rgba(c, a * 0.28)
   g.lineWidth = w * 4
   g.stroke(path)
   g.strokeStyle = rgba(c, a * 0.9)
