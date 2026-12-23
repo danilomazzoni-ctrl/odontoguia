@@ -77,6 +77,10 @@ export function ClinicProvider({clinic, children}: {clinic: Clinic; children: Re
     const theme = themeOf(clinic)
     applyTheme(theme)
     applyManifest(clinic, theme)
+    // Estilo visual completo da clínica (tipografia, cartões, logo): o CSS lê data-estilo.
+    const root = document.documentElement
+    if (clinic.estilo) root.dataset.estilo = clinic.estilo
+    else delete root.dataset.estilo
   }, [clinic])
 
   // Uma abertura por rota visitada (sem query string: nada de parâmetros na métrica).

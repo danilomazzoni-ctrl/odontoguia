@@ -1,14 +1,17 @@
 import {useEffect, useMemo, useState} from 'react'
 import {Link, useSearchParams} from 'react-router'
-import {CalendarDays, CalendarPlus, ClipboardCheck, Eye, Sparkles, Users} from 'lucide-react'
+import {CalendarDays, CalendarPlus, ChevronRight, ClipboardCheck, Eye, Sparkles, Users} from 'lucide-react'
 import {useClinic} from '../lib/clinic.tsx'
 import {ClinicHeroBrand} from '../components/ClinicBrand.tsx'
+import {FirstOpenSplash, shouldShowSplash} from '../components/FirstOpenSplash.tsx'
 import {HomeChromeActions, InstallPromptModal} from '../components/PwaChrome.tsx'
+import {HeroMark} from '../components/svg.tsx'
+import {greetingFor, openStatus} from '../lib/hours.ts'
 import {ClipboardIcon, GuideGlyph, PracticeGlyph, Toothbrush, WavesIcon} from '../components/icons.tsx'
 import {buttonClass, NavCard, STROKE, WhatsGlyph} from '../components/ui.tsx'
 import {agendaUrl, MESSAGES, whatsappUrl} from '../lib/links.ts'
 import {track} from '../lib/analytics.ts'
-import {clinicHasAbout, clinicHasModule} from '../data/clinics.ts'
+import {clinicCroLine, clinicHasAbout, clinicHasModule, clinicPractices, findClinicMember, type Clinic} from '../data/clinics.ts'
 import {PHASES, procedures} from '../data/postOp.ts'
 import {findPractice} from '../data/practices.ts'
 import {buildIcs, downloadIcs} from '../lib/ics.ts'
@@ -20,6 +23,7 @@ import {
   formatReturnDate,
   hygienePath,
   loadSavedPlan,
+  normalizePlan,
   savePlan,
   type CarePlan,
 } from '../lib/plan.ts'
@@ -32,6 +36,9 @@ export default function Home() {
   const [savedPlan, setSavedPlan] = useState<CarePlan | null>(() => loadSavedPlan(clinic.slug))
   const [confirmClear, setConfirmClear] = useState(false)
   const [installOpen, setInstallOpen] = useState(false)
+  const ardosia = clinic.estilo === 'ardosia'
+  // Abertura animada só na primeira visita (e nunca na pré-visualização do dentista).
+  const [splash, setSplash] = useState<'on' | 'landing' | null>(() => (!isPreview && shouldShowSplash(clinic) ? 'on' : null))
 
   useEffect(() => {
     setSavedPlan(loadSavedPlan(clinic.slug))
@@ -40,10 +47,14 @@ export default function Home() {
 
   useEffect(() => {
     if (urlPlan && !isPreview) {
+      const before = loadSavedPlan(clinic.slug)
+      const isNew = !before || JSON.stringify(normalizePlan(before)) !== JSON.stringify(normalizePlan(urlPlan))
       savePlan(clinic.slug, urlPlan)
       setSavedPlan(loadSavedPlan(clinic.slug))
+      // Conta uma vez cada roteiro recebido (rota virtual, sem parâmetros): é o "viram o roteiro".
+      if (isNew) track(clinic.slug, 'abertura', `${base}/roteiro`)
     }
-  }, [clinic.slug, isPreview, urlPlan])
+  }, [base, clinic.slug, isPreview, urlPlan])
 
   useEffect(() => {
     if (!confirmClear) return
@@ -70,7 +81,10 @@ export default function Home() {
   }
 
   return (
-    <main className="flex flex-1 flex-col">
+    <main className="flex flex-1 flex-col" data-splash={splash ?? undefined}>
+      {splash && (
+        <FirstOpenSplash clinic={clinic} onLanding={() => setSplash('landing')} onDone={() => setSplash(null)} />
+      )}
       {isPreview && (
         <div className="safe-top sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-accent/40 bg-accent-soft px-4 py-2 text-[0.78rem] text-ink">
           <span className="flex min-w-0 items-center gap-1.5 font-medium">
@@ -83,23 +97,41 @@ export default function Home() {
         </div>
       )}
 
-      <section className="safe-top relative flex flex-col items-center px-6 pt-6 text-center">
-        <div className="hero-aurora" aria-hidden="true" />
-        {!isPreview && <HomeChromeActions onOpenInstall={() => setInstallOpen(true)} />}
-        <ClinicHeroBrand clinic={clinic} memberId={activePlan?.dentistaId} />
-        <h1 className="rise-in rise-in-2 relative mt-6 font-serif text-[2.6rem] leading-[1.05] font-normal text-ink">
-          {activePlan ? (activePlan.titulo || 'Seu Roteiro de Cuidados') : (clinic.headline ?? 'Cuidado Diário')}
-        </h1>
-        <p className="rise-in rise-in-2 relative mt-2 text-[0.92rem] text-muted">
-          {activePlan ? `Preparado por ${clinic.nome}` : 'Acompanhamento e bem-estar clínico'}
-        </p>
-      </section>
+      {ardosia ? (
+        <ArdosiaHero
+          clinic={clinic}
+          plan={activePlan}
+          chrome={!isPreview ? <HomeChromeActions onOpenInstall={() => setInstallOpen(true)} /> : null}
+        />
+      ) : (
+        <section className="safe-top relative flex flex-col items-center px-6 pt-6 text-center">
+          <div className="hero-aurora" aria-hidden="true" />
+          {!isPreview && <HomeChromeActions onOpenInstall={() => setInstallOpen(true)} />}
+          <ClinicHeroBrand clinic={clinic} memberId={activePlan?.dentistaId} />
+          <h1 className="rise-in rise-in-2 relative mt-6 font-serif text-[2.6rem] leading-[1.05] font-normal text-ink">
+            {activePlan ? (activePlan.titulo || 'Seu Roteiro de Cuidados') : (clinic.headline ?? 'Cuidado Diário')}
+          </h1>
+          <p className="rise-in rise-in-2 relative mt-2 text-[0.92rem] text-muted">
+            {activePlan ? `Preparado por ${clinic.nome}` : 'Acompanhamento e bem-estar clínico'}
+          </p>
+        </section>
+      )}
 
       {activePlan ? (
         <PlanContent
           clinic={clinic}
           base={base}
           plan={activePlan}
+          showPosOp={showPosOp}
+          showAlivio={showAlivio}
+          showHigiene={showHigiene}
+          showPrimeira={showPrimeira}
+          showAbout={showAbout}
+        />
+      ) : ardosia ? (
+        <ArdosiaNav
+          clinic={clinic}
+          base={base}
           showPosOp={showPosOp}
           showAlivio={showAlivio}
           showHigiene={showHigiene}
@@ -126,19 +158,31 @@ export default function Home() {
         </nav>
       )}
 
+      {ardosia && (
+        <p className="relative mt-7 px-8 text-center text-[0.66rem] leading-relaxed text-muted/80">
+          {clinicCroLine(clinic, activePlan?.dentistaId)}
+        </p>
+      )}
+
       <div className="flex-1" />
 
-      <footer className="safe-bottom sticky bottom-0 mt-8 border-t border-line bg-bg/92 px-5 pt-4 backdrop-blur-md">
+      <footer
+        className={
+          ardosia
+            ? 'safe-bottom foot-fade sticky bottom-0 z-10 mt-4 px-5 pt-6'
+            : 'safe-bottom sticky bottom-0 mt-8 border-t border-line bg-bg/92 px-5 pt-4 backdrop-blur-md'
+        }
+      >
         <div className="grid grid-cols-2 gap-3">
           <a
             href={agendaUrl(clinic)}
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => track(clinic.slug, 'agenda', `${base}`)}
-            className={buttonClass.outline}
+            className={ardosia ? buttonClass.primary : buttonClass.outline}
           >
-            <CalendarDays className="size-[18px] shrink-0 text-[var(--tone-green)]" strokeWidth={STROKE + 0.15} />
-            Agendar Retorno
+            <CalendarDays className={`size-[18px] shrink-0 ${ardosia ? '' : 'text-[var(--tone-green)]'}`} strokeWidth={STROKE + 0.15} />
+            {ardosia ? 'Agendar' : 'Agendar Retorno'}
           </a>
           <a
             href={whatsappUrl(clinic, MESSAGES.home(clinic))}
@@ -242,7 +286,7 @@ function PlanContent({
       )}
 
       {ret && (
-        <section className="rise-in rise-in-2 rounded-2xl border border-accent/45 bg-surface p-4">
+        <section className="soft-card rise-in rise-in-2 rounded-2xl border border-accent/45 bg-surface p-4">
           <div className="flex items-start justify-between gap-3">
             <div>
               <p className="text-[0.72rem] font-semibold tracking-[0.14em] text-accent-strong uppercase">Seu retorno</p>
@@ -362,5 +406,202 @@ function ExploreTile({to, icon: Icon, label, tone}: {to: string; icon: (p: {clas
       </span>
       <span className="text-[0.76rem] font-medium text-ink">{label}</span>
     </Link>
+  )
+}
+
+/* ── Estilo Ardósia: herói com saudação e cartões em grade ──────────── */
+
+function ArdosiaHero({clinic, plan, chrome}: {clinic: Clinic; plan: CarePlan | null; chrome: React.ReactNode}) {
+  const greeting = greetingFor()
+  const status = useMemo(() => openStatus(clinic), [clinic])
+  const signer = findClinicMember(clinic, plan?.dentistaId)
+  return (
+    <section className="safe-top relative flex flex-col items-center px-6 pt-5 text-center">
+      <div className="ard-hero-glow" aria-hidden="true" />
+      {chrome}
+      <HeroMark size={108} logoUrl={clinic.logoUrl} marca={clinic.marca} />
+      <p className="rise-in relative mt-1.5 font-brand text-[1.3rem] leading-tight font-bold text-primary">{clinic.nome}</p>
+      <p className="rise-in relative mt-1 text-[0.76rem] font-medium text-muted">{clinic.subtitulo}</p>
+
+      <p className="rise-in rise-in-1 relative mt-6 text-[0.78rem] font-semibold tracking-[0.01em] text-[var(--lilac-ink,var(--accent-strong))]">
+        {plan ? `${greeting}! Seu roteiro chegou` : greeting}
+      </p>
+      <h1 className="rise-in rise-in-1 relative mt-1.5 max-w-[330px] text-[1.62rem] leading-[1.16] font-extrabold tracking-[-0.025em] text-balance text-ink">
+        {plan ? (
+          plan.titulo || <>Seu roteiro de <span className="ink-gradient">cuidados</span></>
+        ) : (
+          <>Como podemos <span className="ink-gradient">cuidar</span> de você hoje?</>
+        )}
+      </h1>
+      {plan && (
+        <p className="rise-in rise-in-2 relative mt-2 text-[0.82rem] text-muted">
+          Preparado por {signer ? signer.nomeCurto : `${clinic.nome}`}
+        </p>
+      )}
+      {status && (
+        <p className="rise-in rise-in-2 relative mt-3.5 inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1.5 text-[0.72rem] font-medium text-muted">
+          <span className="open-dot" data-open={status.open} aria-hidden="true" />
+          {status.label}
+        </p>
+      )}
+    </section>
+  )
+}
+
+type BentoTone = 'mint' | 'lilac' | 'sky' | 'gold'
+
+const BENTO_TONES: Record<BentoTone, React.CSSProperties> = {
+  mint: {'--ti': 'var(--tone-green)', '--ts': 'var(--tone-green-soft)'} as React.CSSProperties,
+  lilac: {'--ti': 'var(--tone-lilac)', '--ts': 'var(--tone-lilac-soft)'} as React.CSSProperties,
+  sky: {'--ti': 'var(--tone-aqua)', '--ts': 'var(--tone-aqua-soft)'} as React.CSSProperties,
+  gold: {'--ti': 'var(--gold-ink, var(--accent-strong))', '--ts': 'var(--gold-soft, var(--accent-soft))'} as React.CSSProperties,
+}
+
+type IconLike = (p: {className?: string; strokeWidth?: number}) => React.ReactNode
+
+function ArdosiaNav({
+  clinic,
+  base,
+  showPosOp,
+  showAlivio,
+  showHigiene,
+  showPrimeira,
+  showAbout,
+}: {
+  clinic: Clinic
+  base: string
+  showPosOp: boolean
+  showAlivio: boolean
+  showHigiene: boolean
+  showPrimeira: boolean
+  showAbout: boolean
+}) {
+  const pauseRange = useMemo(() => {
+    const list = clinicPractices(clinic)
+    const mins = list.map(p => p.configuravel?.min ?? p.minutos)
+    const maxs = list.map(p => p.configuravel?.max ?? p.minutos)
+    return {min: Math.min(...mins), max: Math.max(...maxs)}
+  }, [clinic])
+
+  const halves = [
+    showAlivio && {
+      key: 'alivio',
+      to: `${base}/alivio`,
+      icon: WavesIcon as IconLike,
+      tone: 'lilac' as BentoTone,
+      title: 'Relaxar a mandíbula',
+      desc: `Pausas guiadas de ${pauseRange.min} a ${pauseRange.max} min para aliviar a tensão`,
+    },
+    showHigiene && {
+      key: 'higiene',
+      to: `${base}/higiene`,
+      icon: Toothbrush as IconLike,
+      tone: 'sky' as BentoTone,
+      title: 'Escovação guiada',
+      desc: 'Timer de 2 min, fio dental, placa e alinhadores',
+    },
+  ].filter(Boolean) as {key: string; to: string; icon: IconLike; tone: BentoTone; title: string; desc: string}[]
+
+  let i = 0
+  const delay = () => ({animationDelay: `${0.14 + i++ * 0.06}s`})
+  const team = (clinic.equipe ?? []).slice(0, 3)
+
+  return (
+    <nav aria-label="Seções" className="relative mt-6 px-5">
+      <p className="eyebrow mb-2.5 px-1 text-muted">Para você</p>
+      <div className="grid grid-cols-2 gap-2.5">
+        {showPosOp && (
+          <Link
+            to={`${base}/pos-op`}
+            style={delay()}
+            className="nav-card ard-feature rise-in col-span-2 flex min-h-[86px] items-center gap-3.5 rounded-[22px] px-4 py-4 transition-transform duration-500 ease-calm active:scale-[0.99]"
+          >
+            <span className="grid size-12 shrink-0 place-items-center rounded-[15px] bg-white/10 text-[#F0DCAA] ring-1 ring-[rgba(240,220,170,0.32)]">
+              <ClipboardIcon className="size-[24px]" strokeWidth={STROKE + 0.15} />
+            </span>
+            <span className="relative min-w-0 flex-1">
+              <span className="block text-[1rem] font-semibold text-white">Depois do procedimento</span>
+              <span className="mt-0.5 block text-[0.79rem] leading-snug text-white/75">Cuidados do primeiro dia à recuperação, com checklist</span>
+            </span>
+            <ChevronRight className="relative size-[18px] shrink-0 text-[#F0DCAA]" strokeWidth={STROKE} />
+          </Link>
+        )}
+
+        {halves.map(h => {
+          const Icon = h.icon
+          const wide = halves.length === 1
+          return (
+            <Link
+              key={h.key}
+              to={h.to}
+              style={{...BENTO_TONES[h.tone], ...delay()}}
+              className={`nav-card rise-in flex rounded-[22px] border border-line bg-surface transition-transform duration-500 ease-calm active:scale-[0.99] ${
+                wide ? 'col-span-2 min-h-[78px] items-center gap-3.5 px-4 py-3.5' : 'min-h-[150px] flex-col items-start gap-3 p-3.5'
+              }`}
+            >
+              <span className="grid size-11 shrink-0 place-items-center rounded-[14px] bg-[var(--ts)] text-[var(--ti)]">
+                <Icon className="size-[22px]" strokeWidth={STROKE + 0.15} />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[0.93rem] leading-tight font-semibold text-ink">{h.title}</span>
+                <span className="mt-1 block text-[0.76rem] leading-snug text-muted">{h.desc}</span>
+              </span>
+            </Link>
+          )
+        })}
+
+        {showPrimeira && (
+          <Link
+            to={`${base}/primeira-consulta`}
+            style={{...BENTO_TONES.gold, ...delay()}}
+            className="nav-card rise-in col-span-2 flex min-h-[78px] items-center gap-3.5 rounded-[22px] border border-line bg-surface px-4 py-3.5 transition-transform duration-500 ease-calm active:scale-[0.99]"
+          >
+            <span className="grid size-11 shrink-0 place-items-center rounded-[14px] bg-[var(--ts)] text-[var(--ti)]">
+              <ClipboardCheck className="size-[22px]" strokeWidth={STROKE + 0.15} />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[0.93rem] font-semibold text-ink">Primeira consulta</span>
+              <span className="mt-0.5 block text-[0.76rem] leading-snug text-muted">O que levar, como chegar e uma respiração para a espera</span>
+            </span>
+            <ChevronRight className="size-[18px] shrink-0 text-muted/70" strokeWidth={STROKE} />
+          </Link>
+        )}
+
+        {showAbout && (
+          <Link
+            to={`${base}/sobre`}
+            style={delay()}
+            className="nav-card rise-in col-span-2 flex min-h-[72px] items-center gap-3.5 rounded-[22px] border border-line bg-surface px-4 py-3 transition-transform duration-500 ease-calm active:scale-[0.99]"
+          >
+            {team.length > 0 ? (
+              <span className="flex shrink-0">
+                {team.map((m, k) => (
+                  <img
+                    key={m.id}
+                    src={m.foto}
+                    alt=""
+                    width={38}
+                    height={38}
+                    loading="lazy"
+                    className={`size-[38px] rounded-full border-2 border-surface bg-[var(--lilac-soft,var(--accent-soft))] object-cover ${k ? '-ml-3' : ''}`}
+                  />
+                ))}
+              </span>
+            ) : (
+              <span className="grid size-11 shrink-0 place-items-center rounded-[14px] bg-accent-soft text-accent-strong">
+                <Users className="size-[22px]" strokeWidth={STROKE + 0.15} />
+              </span>
+            )}
+            <span className="min-w-0 flex-1">
+              <span className="block text-[0.93rem] font-semibold text-ink">Conheça a clínica</span>
+              <span className="mt-0.5 block text-[0.76rem] leading-snug text-muted">
+                {team.length > 0 ? 'Nossas dentistas, tratamentos e fotos' : 'Equipe, tratamentos e horários'}
+              </span>
+            </span>
+            <ChevronRight className="size-[18px] shrink-0 text-muted/70" strokeWidth={STROKE} />
+          </Link>
+        )}
+      </div>
+    </nav>
   )
 }

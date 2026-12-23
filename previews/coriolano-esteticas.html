@@ -113,6 +113,7 @@ body { margin: 0; background: #EFECE7; color: #1e1d22; font-family: Inter, syste
 .lg-comet, .lg-sat, .lg-spark { opacity: 0; }
 .lg-aura, .lg-ring, .lg-ring2, .lg-comet, .lg-orbit, .lg-disc, .lg-float { transform-box: view-box; transform-origin: 60px 60px; }
 .lg-spark { transform-box: fill-box; transform-origin: center; }
+.lg-ring, .lg-ring2 { transform: rotate(-90deg); }
 .lg-mini .lg-aura, .lg-mini .lg-ring2, .lg-mini .lg-sat, .lg-mini .lg-comet, .lg-mini .lg-spark { display: none; }
 
 /* Repouso (herói): discreto, contínuo. */
@@ -125,19 +126,20 @@ body { margin: 0; background: #EFECE7; color: #1e1d22; font-family: Inter, syste
 .idle .lg-bezel .lg-comet { opacity: .95; animation: spin 12s linear infinite; }
 .lg-bezel .lg-spark2 { display: none; }
 /* Variação 2: pérola (o dourado do aro gira devagar e um satélite orbita). */
-.idle .lg-pearl .lg-ring { animation: spin 26s linear infinite; }
+.idle .lg-pearl .lg-ring { animation: spin-ring 26s linear infinite; }
 .idle .lg-pearl .lg-orbit { animation: spin 22s linear infinite; }
 .lg-pearl .lg-sat { opacity: 1; }
 .lg-pearl .lg-spark2 { display: none; }
 /* Variação 3: aura (halo lilás respira e dois brilhos dourados se alternam). */
 .idle .lg-aurav .lg-aura { animation: aura-strong 6s ease-in-out infinite; }
-.idle .lg-aurav .lg-ring2 { animation: spin 40s linear infinite reverse; }
+.idle .lg-aurav .lg-ring2 { animation: spin-ring 40s linear infinite reverse; }
 .lg-aurav .lg-ring2 { stroke-dasharray: .012 .02; opacity: .8; }
 
 @keyframes aura { 0%, 100% { transform: scale(.92); opacity: .7; } 50% { transform: scale(1.04); opacity: 1; } }
 @keyframes aura-strong { 0%, 100% { transform: scale(.86); opacity: .65; } 50% { transform: scale(1.1); opacity: 1; } }
 @keyframes float { 0%, 100% { transform: translateY(1px); } 50% { transform: translateY(-1.6px); } }
 @keyframes spin { to { transform: rotate(360deg); } }
+@keyframes spin-ring { from { transform: rotate(-90deg); } to { transform: rotate(270deg); } }
 @keyframes shine-loop { 0%, 70% { transform: translateX(0); } 100% { transform: translateX(150px); } }
 @keyframes twinkle { 0%, 58%, 100% { opacity: 0; transform: scale(.35) rotate(0deg); } 72% { opacity: 1; transform: scale(1) rotate(45deg); } 86% { opacity: .2; transform: scale(.6) rotate(80deg); } }
 
@@ -194,7 +196,7 @@ body { margin: 0; background: #EFECE7; color: #1e1d22; font-family: Inter, syste
 /* Home sob a abertura: entra quando o logo pousa. */
 .rise { animation: rise .8s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i, 0) * 70ms + .1s); }
 .phone-splash .rise { animation: none; opacity: 0; }
-.phone-splash.play .rise { animation: rise .8s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(3.3s + var(--i, 0) * 80ms); }
+.phone-splash.play .rise { animation: rise .8s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(3.7s + var(--i, 0) * 70ms); }
 .phone-splash .hero .lg-host { opacity: 0; }
 .phone-splash.done .hero .lg-host { opacity: 1; }
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
@@ -386,16 +388,16 @@ body { margin: 0; background: #EFECE7; color: #1e1d22; font-family: Inter, syste
 .qs .ico { width: 38px; height: 38px; border-radius: 12px; }
 .qs .ico .i { width: 18px; height: 18px; }
 .qs-t { flex: 1; min-width: 0; }
-.qs-t b { display: block; font: 600 12.5px/1.2 var(--ui); color: var(--ink); }
+.qs-t b { display: block; font: 600 12.5px/1.2 var(--ui); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .qs-t small { display: block; margin-top: 2px; font: 400 10.5px/1.3 var(--ui); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .qs-act { display: flex; gap: 5px; }
 .sq { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; background: var(--bg); color: var(--ink); }
 .sq .i { width: 16px; height: 16px; }
 .sq.wa { background: var(--wa); color: #fff; }
-.count { font: 600 9.5px/1 var(--ui); color: var(--lilac-ink); background: var(--lilac-soft); padding: 3px 6px; border-radius: 999px; margin-left: 4px; vertical-align: 1px; }
+.count { font: 700 9px/1 var(--ui); color: var(--lilac-ink); background: var(--lilac-soft); padding: 2px 5px; border-radius: 999px; margin-right: 5px; vertical-align: 1px; }
 .bubble { margin: 10px 0 0; padding: 10px 11px; border-radius: 14px 14px 14px 4px; background: #E8F6EC; font: 400 11px/1.45 var(--ui); color: #1d3a27; }
 .bubble u { color: #1a6b3f; text-decoration: none; font-weight: 600; }
-.qs-more { display: flex; gap: 6px; margin-top: 9px; }
+.qs-more { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
 .qs-more span { display: inline-flex; gap: 5px; align-items: center; padding: 7px 9px; border-radius: 10px; background: var(--bg); font: 600 10.5px/1 var(--ui); color: var(--ink); }
 .qs-more .i { width: 13px; height: 13px; color: var(--lilac-ink); }
 .toast { position: sticky; bottom: 14px; z-index: 5; margin: 14px 16px 16px; padding: 11px 13px; border-radius: 14px; background: #1B2236; color: #fff; display: flex; align-items: center; gap: 9px; font: 500 11.5px/1.3 var(--ui); box-shadow: 0 16px 30px -16px rgba(0,0,0,.5); }
@@ -564,7 +566,7 @@ const SB = `<div class="sb"><span>9:41</span><svg viewBox="0 0 64 12" fill="curr
 
 function greeting() {
   const h = new Date().getHours();
-  return h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
+  return h >= 5 && h < 12 ? 'Bom dia' : h >= 12 && h < 18 ? 'Boa tarde' : 'Boa noite';
 }
 /* Horários reais da clínica: seg–sex 9h–19h, sáb 10h–14h. */
 function openStatus() {
@@ -612,8 +614,8 @@ function logo(variant, extra = '') {
       <filter id="${u}f" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="5" stdDeviation="5" style="flood-color:var(--shadow-ink)" flood-opacity=".2"/></filter>
     </defs>
     <circle class="lg-aura" cx="60" cy="60" r="59" fill="url(#${u}a)"/>
-    <circle class="lg-ring2" cx="60" cy="60" r="51.5" fill="none" stroke="url(#${u}g)" stroke-width=".55" opacity=".6" pathLength="1" transform="rotate(-90 60 60)"/>
-    <circle class="lg-ring" cx="60" cy="60" r="45" fill="none" stroke="url(#${u}g)" stroke-width="1.05" pathLength="1" transform="rotate(-90 60 60)"/>
+    <circle class="lg-ring2" cx="60" cy="60" r="51.5" fill="none" stroke="url(#${u}g)" stroke-width=".55" opacity=".6" pathLength="1"/>
+    <circle class="lg-ring" cx="60" cy="60" r="45" fill="none" stroke="url(#${u}g)" stroke-width="1.05" pathLength="1"/>
     <circle class="lg-comet" cx="60" cy="60" r="45" fill="none" stroke="#F6E3B4" stroke-width="2.3" stroke-linecap="round" pathLength="100" stroke-dasharray="6 94"/>
     <g class="lg-orbit"><circle class="lg-sat" cx="60" cy="8.5" r="1.9" fill="url(#${u}g)"/></g>
     <g class="lg-float">
@@ -745,7 +747,7 @@ function panelScreen(d) {
       <div class="chips"><span class="chip">+ Retirada de pontos</span><span class="chip">+ Evite alimentos duros</span><span class="chip">+ Escrever recado</span></div>
     </div>
     <div class="sendbar">
-      <div class="sum"><b>3 cuidados · retorno ${plusDays(7).split(', ')[1]}</b><small>Assinado por Dra. Maria Amália</small></div>
+      <div class="sum"><b>3 cuidados prontos</b><small>Retorno ${plusDays(7)} · Dra. Maria Amália</small></div>
       <span class="ib soft" title="Ver como o paciente vê">${ic('eye')}</span>
       <a class="btn btn-wa sm">${ic('msg')}Enviar</a>
     </div>
@@ -806,9 +808,9 @@ function qrSvg() {
 }
 
 function rapidoScreen() {
-  const row = (o) => `<div class="qs"><div class="qs-row"><span class="ico t-${o.tone}">${ic(o.i)}</span><div class="qs-t"><b>${o.t}${o.c ? `<span class="count">${o.c}×</span>` : ''}</b><small>${o.s}</small></div><div class="qs-act"><span class="sq">${ic('copy')}</span><span class="sq wa">${ic('msg')}</span></div></div>${o.open ? `
+  const row = (o) => `<div class="qs"><div class="qs-row"><span class="ico t-${o.tone}">${ic(o.i)}</span><div class="qs-t"><b>${o.t}</b><small>${o.c ? `<span class="count">${o.c}×</span>` : ''}${o.s}</small></div><div class="qs-act"><span class="sq">${ic('copy')}</span><span class="sq wa">${ic('msg')}</span></div></div>${o.open ? `
     <div class="bubble">Olá! Aqui estão os cuidados para as primeiras horas após a sua extração. Marque cada item conforme for fazendo: <u>odontoguia.app/coriolano/pos-op</u><br><br>Qualquer dúvida, é só responder. — Odonto Coriolano</div>
-    <div class="qs-more"><span>${ic('eye')}Ver como paciente</span><span>${ic('share')}Compartilhar</span><span>✎ Editar</span></div>` : ''}</div>`;
+    <div class="qs-more"><span>${ic('eye')}Prévia</span><span>${ic('share')}Compartilhar</span><span>✎ Editar texto</span></div>` : ''}</div>`;
   return `<div class="scroll">
     ${SB}
     <div class="x-title"><h2>Envio rápido</h2><p>Uma orientação, um toque. Para roteiros completos, use a aba Roteiro.</p></div>
@@ -816,13 +818,13 @@ function rapidoScreen() {
     <div class="search">${ic('search')}Buscar orientação…</div>
     <div class="filter"><span class="on">Todos</span><span>Após procedimento</span><span>Bem-estar</span><span>Rotina</span><span>Clínica</span></div>
     <div class="qs-lbl">Mais enviados <em>aprende com o seu uso</em></div>
-    ${row({t: 'Pós-extração / siso', s: 'Cuidados das primeiras horas, com checklist', i: 'clip', tone: 'mint', c: 12, open: true})}
+    ${row({t: 'Pós-extração', s: 'Siso e extrações: primeiras horas, com checklist', i: 'clip', tone: 'mint', c: 12, open: true})}
     ${row({t: 'Soltar a mandíbula', s: 'Pausa guiada de 3 min para o bruxismo', i: 'waves', tone: 'lilac', c: 8})}
     <div class="qs-lbl">Após procedimento</div>
     ${row({t: 'Pós-implante', s: 'Passo a passo dia a dia', i: 'clip', tone: 'mint'})}
     ${row({t: 'Pós-canal', s: 'O que é normal sentir e quando chamar', i: 'clip', tone: 'mint'})}
     <div class="qs-lbl">Clínica</div>
-    ${row({t: 'Pedir avaliação no Google', s: 'Mensagem curta e gentil, leva 1 minuto', i: 'star', tone: 'gold', c: 4})}
+    ${row({t: 'Avaliar no Google', s: 'Mensagem curta e gentil, leva 1 minuto', i: 'star', tone: 'gold', c: 4})}
     ${row({t: 'Conheça a clínica', s: 'Equipe, tratamentos, fotos e endereço', i: 'users', tone: 'sky'})}
     <div class="toast">${ic('check')}Enviado · Pós-extração<em>há 2 min</em></div>
   </div>`;
@@ -986,6 +988,22 @@ const io2 = new IntersectionObserver(entries => {
   });
 }, {threshold: .6});
 document.querySelectorAll('[data-logo]').forEach(l => io2.observe(l));
+
+/* Depuração: #scroll=900 rola os celulares de Envio rápido e Métricas. */
+const sc = /#scroll=(\d+)/.exec(location.hash);
+if (sc) document.querySelectorAll('#rapidoScreen .scroll, #metricasScreen .scroll').forEach(el => { el.scrollTop = +sc[1]; });
+
+/* Depuração: #frame=1.6 congela todas as aberturas e logos nesse instante (em segundos). */
+const frame = /#frame=([\d.]+)/.exec(location.hash);
+if (frame) {
+  io.disconnect(); io2.disconnect();
+  document.fonts.ready.then(() => {
+    splashPhones.forEach(p => { p._played = true; playSplash(p); clearTimeout(p._t); });
+    document.querySelectorAll('[data-logo]').forEach(l => { drawLogo(l); clearTimeout(l._t); });
+    const t = parseFloat(frame[1]) * 1000;
+    requestAnimationFrame(() => document.getAnimations().forEach(a => { a.pause(); a.currentTime = t; }));
+  });
+}
 </script>
 </body>
 </html>

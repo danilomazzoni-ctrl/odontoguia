@@ -6,3 +6,8 @@ dist
 .vercel
 scripts/.cache
 *.log
+
+# Vídeo original (105 MB, acima do limite do GitHub): a versão web fica em public/video
+video-represa/
+
+.vercel

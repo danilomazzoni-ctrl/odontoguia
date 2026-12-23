@@ -30,6 +30,8 @@ export type PlanPreset = {
   nome: string
   descricao: string
   plan: CarePlan
+  /** Retorno sugerido, em dias a partir do envio (a data é calculada ao aplicar o modelo). */
+  retornoDias?: number
   custom?: boolean
 }
 
@@ -315,79 +317,91 @@ export function buildPlanWhatsAppMessage(plan: CarePlan, clinic: Clinic, origin:
 
 export const DEFAULT_PRESETS: PlanPreset[] = [
   {
-    id: 'cirurgia-bruxismo',
-    nome: 'Cirurgia + Bruxismo & Fio',
-    descricao: 'Pós-extração, relaxamento antes de dormir e fio dental',
-    plan: {
-      posOp: {proc: 'extracao', fase: '24h'},
-      alivio: ['antes-de-dormir'],
-      higiene: ['fio-dental'],
-      titulo: 'Seu Roteiro de Recuperação',
-    },
-  },
-  {
     id: 'pos-extracao',
-    nome: 'Pós-Extração / Siso',
-    descricao: 'Primeiras 24h com pausa para soltar a mandíbula',
+    nome: 'Pós-extração',
+    descricao: 'Siso e extrações: primeiras 24h e pausa para soltar a mandíbula',
+    retornoDias: 7,
     plan: {
       posOp: {proc: 'extracao', fase: '24h'},
       alivio: ['soltar-mandibula'],
       higiene: [],
-      titulo: 'Cuidados Pós-Extração',
-    },
-  },
-  {
-    id: 'pos-implante',
-    nome: 'Pós-Implante',
-    descricao: 'Cuidados pós-implante e descanso noturno',
-    plan: {
-      posOp: {proc: 'implante', fase: '24h'},
-      alivio: ['antes-de-dormir'],
-      higiene: [],
-      titulo: 'Cuidados do Seu Implante',
+      titulo: 'Cuidados pós-extração',
     },
   },
   {
     id: 'bruxismo-noturno',
-    nome: 'Bruxismo & Placa',
-    descricao: 'Relaxamento mandibular, sono e cuidados com a placa',
+    nome: 'Bruxismo',
+    descricao: 'Soltar a mandíbula, relaxar antes de dormir e cuidar da placa',
+    retornoDias: 30,
     plan: {
       alivio: ['soltar-mandibula', 'antes-de-dormir'],
       higiene: ['placa'],
-      titulo: 'Rotina para Bruxismo',
+      titulo: 'Rotina para o bruxismo',
+    },
+  },
+  {
+    id: 'pos-implante',
+    nome: 'Pós-implante',
+    descricao: 'Cuidados do implante e descanso noturno',
+    retornoDias: 7,
+    plan: {
+      posOp: {proc: 'implante', fase: '24h'},
+      alivio: ['antes-de-dormir'],
+      higiene: [],
+      titulo: 'Cuidados do seu implante',
+    },
+  },
+  {
+    id: 'cirurgia-bruxismo',
+    nome: 'Extração + bruxismo',
+    descricao: 'Pós-extração, relaxamento antes de dormir e fio dental',
+    retornoDias: 7,
+    plan: {
+      posOp: {proc: 'extracao', fase: '24h'},
+      alivio: ['antes-de-dormir'],
+      higiene: ['fio-dental'],
+      titulo: 'Sua recuperação',
     },
   },
   {
     id: 'higiene-completa',
-    nome: 'Higiene & Fio Dental',
+    nome: 'Higiene em dia',
     descricao: 'Timer de 2 min, fio dental e escovação',
     plan: {
       alivio: [],
       higiene: ['timer', 'fio-dental', 'escovacao'],
-      titulo: 'Sua Rotina de Higiene',
+      titulo: 'Sua rotina de higiene',
     },
   },
   {
     id: 'primeira-consulta',
-    nome: 'Primeira Consulta Tranquila',
+    nome: 'Primeira consulta',
     descricao: 'Boas-vindas, o que levar e respiração de 2 min',
     plan: {
       alivio: ['ansiedade-pre-consulta'],
       higiene: [],
       primeiraConsulta: true,
-      titulo: 'Sua Primeira Consulta',
+      titulo: 'Sua primeira consulta',
     },
   },
 ]
 
 const presetsKey = (slug: string) => `presets.${slug}`
 
+const validDays = (n: unknown) => (typeof n === 'number' && Number.isInteger(n) && n > 0 && n <= 365 ? n : undefined)
+
 function clonePreset(p: PlanPreset): PlanPreset {
+  const retornoDias = validDays(p.retornoDias)
+  const plan = normalizePlan(p.plan)
+  // A data absoluta não vai para o modelo: o retorno é recalculado a cada uso.
+  delete plan.retornoData
+  delete plan.retornoHora
   return {
     id: p.id,
     nome: p.nome,
     descricao: p.descricao,
-    plan: normalizePlan(p.plan),
+    plan,
+    ...(retornoDias ? {retornoDias} : {}),
     ...(p.custom ? {custom: true} : {}),
   }
 }
@@ -397,13 +411,12 @@ export function loadPresets(slug: string): PlanPreset[] {
   if (!Array.isArray(stored)) return DEFAULT_PRESETS.map(clonePreset)
   return stored
     .filter(p => p && typeof p.id === 'string' && typeof p.nome === 'string' && p.plan)
-    .map(p => ({
-      id: p.id,
-      nome: p.nome,
-      descricao: typeof p.descricao === 'string' ? p.descricao : '',
-      plan: normalizePlan(p.plan),
-      ...(p.custom ? {custom: true} : {}),
-    }))
+    .map(p => clonePreset({...p, descricao: typeof p.descricao === 'string' ? p.descricao : ''}))
+}
+
+/** A lista é igual aos modelos padrão (nada salvo, editado ou removido)? */
+export function presetsAreDefault(list: PlanPreset[]): boolean {
+  return JSON.stringify(list.map(clonePreset)) === JSON.stringify(DEFAULT_PRESETS.map(clonePreset))
 }
 
 export function savePresets(slug: string, presets: PlanPreset[]): void {
@@ -413,4 +426,50 @@ export function savePresets(slug: string, presets: PlanPreset[]): void {
 export function resetPresets(slug: string): PlanPreset[] {
   try { localStorage.removeItem(`odontoguia.${presetsKey(slug)}`) } catch { /* armazenamento indisponível */ }
   return DEFAULT_PRESETS.map(clonePreset)
+}
+
+/* ── Resumos do roteiro para o painel ───────────────────────────────── */
+
+/** Quantos cuidados o paciente vai receber (pós-op, pausas, higiene, primeira consulta). */
+export function careCount(plan: CarePlan): number {
+  return (plan.posOp ? 1 : 0) + plan.alivio.length + plan.higiene.length + (plan.primeiraConsulta ? 1 : 0)
+}
+
+/** Dias entre hoje e a data de retorno (para registrar "ret:7" sem guardar a data). */
+export function daysUntil(ymd: string | undefined): number | undefined {
+  const date = ymd ? parseLocalDate(ymd) : null
+  if (!date) return undefined
+  const now = new Date()
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+  return Math.round((date.getTime() - today.getTime()) / (24 * 60 * 60 * 1000))
+}
+
+/** Conteúdo do roteiro em códigos curtos (histórico local de envios e sugestões). */
+export function planCodes(plan: CarePlan): string[] {
+  const p = normalizePlan(plan)
+  const codes: string[] = []
+  if (p.posOp) codes.push(`po:${p.posOp.proc}`)
+  for (const id of p.alivio) codes.push(`al:${id}`)
+  for (const id of p.higiene) codes.push(`hg:${id}`)
+  if (p.primeiraConsulta) codes.push('pc')
+  const days = daysUntil(p.retornoData)
+  if (days !== undefined && days > 0) codes.push(`ret:${days}`)
+  return codes
+}
+
+/** Data (AAAA-MM-DD) daqui a N dias. */
+export function addDaysYmd(days: number): string {
+  const d = new Date()
+  d.setDate(d.getDate() + days)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+/** "qua, 30/dez" para chips de data. */
+export function shortDateLabel(ymd: string): string {
+  const d = parseLocalDate(ymd)
+  if (!d) return ymd
+  const wd = d.toLocaleDateString('pt-BR', {weekday: 'short'}).replace('.', '')
+  const day = String(d.getDate()).padStart(2, '0')
+  const mon = d.toLocaleDateString('pt-BR', {month: 'short'}).replace('.', '')
+  return `${wd}, ${day}/${mon}`
 }

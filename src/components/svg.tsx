@@ -71,92 +71,100 @@ export function ToothMark({size = 44, className = ''}: {size?: number; className
   )
 }
 
-/** Marca da Odonto Coriolano: círculo branco com o dente estilizado em azul-ardósia. */
-function CoriolanoToothGlyph({size}: {size: number}) {
+/* ── Logo perolado da Odonto Coriolano ─────────────────────────────── */
+
+const CORIOLANO_TOOTH = 'M32 22.8c-4.7 0-8.1-2.8-12.5-2.8-5.4 0-8.9 4.5-8.9 11.4 0 5.6 1.9 9.7 3.8 14.3 1.8 4.4 2.7 11.2 5.8 11.2 2.9 0 3.7-5.9 5.5-10.2 1.2-2.9 3.2-4.6 6.3-4.6s5.1 1.7 6.3 4.6c1.8 4.3 2.6 10.2 5.5 10.2 3.1 0 4-6.8 5.8-11.2 1.9-4.6 3.8-8.7 3.8-14.3 0-6.9-3.5-11.4-8.9-11.4-4.4 0-7.8 2.8-12.5 2.8Z'
+const CORIOLANO_WAVE = 'M17.2 23.6c3.8-2.3 7.6-.8 12.1 1.1 3.7 1.6 7.9 1.6 13.8-1.4'
+const CORIOLANO_ROOT_L = 'M16.2 30.8c0 5 1.3 8.8 2.9 12.8 1.2 3 1.9 6.6 2.8 8.3'
+const CORIOLANO_ROOT_R = 'M47.8 30.8c0 5-1.3 8.8-2.9 12.8-1.2 3-1.9 6.6-2.8 8.3'
+
+function GoldStops() {
   return (
-    <svg viewBox="0 0 64 64" width={size} height={size} aria-hidden="true">
-      <path
-        d="M32 22.8c-4.7 0-8.1-2.8-12.5-2.8-5.4 0-8.9 4.5-8.9 11.4 0 5.6 1.9 9.7 3.8 14.3 1.8 4.4 2.7 11.2 5.8 11.2 2.9 0 3.7-5.9 5.5-10.2 1.2-2.9 3.2-4.6 6.3-4.6s5.1 1.7 6.3 4.6c1.8 4.3 2.6 10.2 5.5 10.2 3.1 0 4-6.8 5.8-11.2 1.9-4.6 3.8-8.7 3.8-14.3 0-6.9-3.5-11.4-8.9-11.4-4.4 0-7.8 2.8-12.5 2.8Z"
-        fill="none"
-        stroke="var(--primary)"
-        strokeWidth="3.2"
-        strokeLinejoin="round"
-        strokeLinecap="round"
-      />
-      <path
-        d="M17.2 23.6c3.8-2.3 7.6-.8 12.1 1.1 3.7 1.6 7.9 1.6 13.8-1.4"
-        fill="none"
-        stroke="var(--primary)"
-        strokeWidth="2.1"
-        strokeLinecap="round"
-        opacity="0.88"
-      />
-      <path
-        d="M16.2 30.8c0 5 1.3 8.8 2.9 12.8 1.2 3 1.9 6.6 2.8 8.3"
-        fill="none"
-        stroke="var(--primary)"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        opacity="0.4"
-      />
-      <path
-        d="M47.8 30.8c0 5-1.3 8.8-2.9 12.8-1.2 3-1.9 6.6-2.8 8.3"
-        fill="none"
-        stroke="var(--primary)"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        opacity="0.4"
-      />
+    <>
+      <stop offset="0" stopColor="#F7E8C4" />
+      <stop offset=".36" stopColor="#CDA55F" />
+      <stop offset=".6" stopColor="#9E7634" />
+      <stop offset=".82" stopColor="#D9B878" />
+      <stop offset="1" stopColor="#F2DFB2" />
+    </>
+  )
+}
+
+export type PearlMode = 'idle' | 'drawing' | 'mini'
+
+/**
+ * Logo perolado: disco de pérola com o dente da clínica em azul-ardósia, a onda em ouro,
+ * aro dourado que gira devagar e um satélite em órbita. Em 'drawing' o contorno nasce em ouro
+ * e assenta na cor da marca (abertura). Em 'mini' fica só o disco e o aro (cabeçalhos).
+ */
+export function CoriolanoPearlLogo({mode = 'idle', className = ''}: {mode?: PearlMode; className?: string}) {
+  const u = `cpl${useId().replace(/[^a-zA-Z0-9]/g, '')}`
+  return (
+    <svg viewBox={mode === 'mini' ? '13 13 94 94' : '0 0 120 120'} className={`cpl cpl-${mode} ${className}`} role="img" aria-label="Logo Odonto Coriolano">
+      <defs>
+        <linearGradient id={`${u}g`} x1="18" y1="12" x2="102" y2="108" gradientUnits="userSpaceOnUse"><GoldStops /></linearGradient>
+        <linearGradient id={`${u}gt`} x1="12" y1="16" x2="52" y2="30" gradientUnits="userSpaceOnUse"><GoldStops /></linearGradient>
+        <linearGradient id={`${u}gd`} x1="10" y1="18" x2="54" y2="58" gradientUnits="userSpaceOnUse"><GoldStops /></linearGradient>
+        <radialGradient id={`${u}p`} cx="40%" cy="32%" r="74%">
+          <stop offset="0" stopColor="#FFFFFF" />
+          <stop offset=".62" stopColor="#FCFAF6" />
+          <stop offset="1" stopColor="#EEE7DC" />
+        </radialGradient>
+        <radialGradient id={`${u}a`} cx="50%" cy="50%" r="50%">
+          <stop offset="0" stopColor="#8E7DDF" stopOpacity=".34" />
+          <stop offset=".55" stopColor="#8E7DDF" stopOpacity=".12" />
+          <stop offset="1" stopColor="#8E7DDF" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id={`${u}s`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#FFFFFF" stopOpacity="0" />
+          <stop offset=".5" stopColor="#FFF7E2" stopOpacity=".95" />
+          <stop offset="1" stopColor="#FFFFFF" stopOpacity="0" />
+        </linearGradient>
+        <clipPath id={`${u}c`}><circle cx="60" cy="60" r="38" /></clipPath>
+        <filter id={`${u}f`} x="-40%" y="-40%" width="180%" height="180%">
+          <feDropShadow dx="0" dy="5" stdDeviation="5" floodColor="#3E4C78" floodOpacity=".2" />
+        </filter>
+      </defs>
+      <circle className="cpl-aura" cx="60" cy="60" r="59" fill={`url(#${u}a)`} />
+      <circle className="cpl-ring2" cx="60" cy="60" r="51.5" fill="none" stroke={`url(#${u}g)`} strokeWidth=".55" opacity=".6" pathLength={1} />
+      <circle className="cpl-ring" cx="60" cy="60" r="45" fill="none" stroke={`url(#${u}g)`} strokeWidth={mode === 'mini' ? 2.4 : 1.05} pathLength={1} />
+      <g className="cpl-orbit"><circle className="cpl-sat" cx="60" cy="8.5" r="1.9" fill={`url(#${u}g)`} /></g>
+      <g className="cpl-float">
+        <circle className="cpl-disc" cx="60" cy="60" r={mode === 'mini' ? 41 : 38} fill={`url(#${u}p)`} filter={mode === 'mini' ? undefined : `url(#${u}f)`} />
+        <g transform={`translate(60 60.6) scale(${mode === 'mini' ? 1.14 : 1.03}) translate(-32 -38.6)`}>
+          <g className="cpl-ink" fill="none" stroke="var(--logo-ink, var(--primary))" strokeLinecap="round" strokeLinejoin="round">
+            <path d={CORIOLANO_TOOTH} strokeWidth={mode === 'mini' ? 3.4 : 2.75} />
+            <path d={CORIOLANO_ROOT_L} strokeWidth="1.3" opacity=".32" />
+            <path d={CORIOLANO_ROOT_R} strokeWidth="1.3" opacity=".32" />
+          </g>
+          <path className="cpl-wave" d={CORIOLANO_WAVE} fill="none" stroke={`url(#${u}gt)`} strokeWidth={mode === 'mini' ? 2.8 : 2.2} strokeLinecap="round" pathLength={1} />
+          <g className="cpl-gold" fill="none" stroke={`url(#${u}gd)`} strokeLinecap="round" strokeLinejoin="round">
+            <path d={CORIOLANO_TOOTH} strokeWidth="2.75" pathLength={1} />
+          </g>
+        </g>
+        <g clipPath={`url(#${u}c)`}>
+          <g transform="rotate(22 60 60)"><rect className="cpl-shine" x="-28" y="-20" width="30" height="160" fill={`url(#${u}s)`} /></g>
+        </g>
+      </g>
+      <g transform="translate(85 32)"><path className="cpl-spark" d={SPARKLE} fill={`url(#${u}g)`} /></g>
     </svg>
   )
 }
 
-/** Logo estático da Odonto Coriolano (cabeçalhos e painel do dentista). */
+/** Logo estático da Odonto Coriolano (cabeçalhos, painel do dentista, tela de senha). */
 export function CoriolanoMark({size = 40, className = ''}: {size?: number; className?: string}) {
   return (
-    <span
-      className={`inline-grid shrink-0 place-items-center rounded-full bg-white shadow-[0_2px_10px_-4px_rgba(31,41,61,0.28)] ring-1 ring-line ${className}`}
-      style={{width: size, height: size}}
-      role="img"
-      aria-label="Logo Odonto Coriolano"
-    >
-      <CoriolanoToothGlyph size={Math.round(size * 0.72)} />
+    <span className={`inline-block shrink-0 ${className}`} style={{width: size, height: size}}>
+      <CoriolanoPearlLogo mode="mini" />
     </span>
   )
 }
 
 /** Logo animado da Odonto Coriolano para a tela inicial do paciente. */
 export function CoriolanoHeroMark({size = 116}: {size?: number}) {
-  const id = useId().replace(/:/g, '')
-  const discSize = Math.round(size * 0.6)
   return (
-    <div className="hero-mark relative grid place-items-center" style={{width: size, height: size}}>
-      <svg viewBox="0 0 120 120" className="absolute inset-0 h-full w-full" aria-hidden="true">
-        <defs>
-          <linearGradient id={`${id}-ring`} x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="var(--primary)" />
-            <stop offset="100%" stopColor="var(--accent)" />
-          </linearGradient>
-          <radialGradient id={`${id}-glow`} cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="var(--primary)" stopOpacity="0.16" />
-            <stop offset="65%" stopColor="var(--accent)" stopOpacity="0.12" />
-            <stop offset="100%" stopColor="var(--accent)" stopOpacity="0" />
-          </radialGradient>
-        </defs>
-        <circle cx="60" cy="60" r="46" fill={`url(#${id}-glow)`} className="hero-glow" />
-        <circle cx="60" cy="60" r="37" fill="none" stroke={`url(#${id}-ring)`} strokeWidth="1" className="hero-halo" />
-        <circle cx="60" cy="60" r="37" fill="none" stroke={`url(#${id}-ring)`} strokeWidth="1" className="hero-halo hero-halo-2" />
-        <circle cx="60" cy="60" r="39" fill="none" stroke="var(--primary)" strokeOpacity="0.28" strokeWidth="0.9" strokeDasharray="1.8 4.2" className="hero-orbit" />
-      </svg>
-      <span
-        className="coriolano-disc grid place-items-center rounded-full bg-white shadow-[0_14px_34px_-16px_rgba(70,86,127,0.45)] ring-1 ring-primary/12"
-        style={{width: discSize, height: discSize}}
-        role="img"
-        aria-label="Logo Odonto Coriolano"
-      >
-        <span className="coriolano-sheen" aria-hidden="true" />
-        <CoriolanoToothGlyph size={Math.round(discSize * 0.72)} />
-      </span>
+    <div className="relative" style={{width: size, height: size}} data-hero-logo>
+      <CoriolanoPearlLogo mode="idle" />
     </div>
   )
 }

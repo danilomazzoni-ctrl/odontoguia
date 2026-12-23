@@ -29,6 +29,10 @@
   --tone-aqua: #2b87b0;
   --tone-aqua-soft: #e2f1f8;
 
+  /* Tipografia trocável por clínica (o estilo Ardósia usa Plus Jakarta Sans). */
+  --display-font: "Cormorant Garamond", "Cormorant", Georgia, "Times New Roman", serif;
+  --ui-font: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
   color-scheme: light;
   -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;
@@ -50,9 +54,9 @@
   --color-alert-ink: var(--alert-text);
   --color-player: var(--player-bg);
 
-  --font-serif: "Cormorant Garamond", "Cormorant", Georgia, "Times New Roman", serif;
-  --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-brand: "Quicksand", var(--font-sans);
+  --font-serif: var(--display-font);
+  --font-sans: var(--ui-font);
+  --font-brand: "Quicksand", var(--ui-font);
 
   --ease-calm: cubic-bezier(0.22, 0.61, 0.36, 1);
 }
@@ -61,7 +65,7 @@ html,
 body {
   background: var(--bg);
   color: var(--text);
-  font-family: var(--font-sans);
+  font-family: var(--ui-font);
   font-feature-settings: "cv11", "ss01";
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -332,6 +336,46 @@ button {
   to { transform: translate3d(3%, 3%, 0) rotate(10deg) scale(1.08); }
 }
 
+/* Pausa em Silêncio: a represa em vídeo no lugar da aurora. */
+.immersive--video {
+  background: #0b1020;
+  text-shadow: 0 1px 14px rgba(5, 8, 20, 0.55);
+}
+.immersive--video::before { display: none; }
+.scenic-video {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.scenic-video video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 45%;
+}
+/* Escurece o topo (cabeçalho) e a base (texto e controles) e deixa o céu e o sol no meio. */
+.scenic-video__shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(8, 12, 26, 0.55) 0%, rgba(8, 12, 26, 0.08) 16%, rgba(8, 12, 26, 0) 34%, rgba(8, 12, 26, 0.28) 52%, rgba(8, 12, 26, 0.72) 72%, rgba(8, 12, 26, 0.88) 100%);
+}
+/* Anel que respira com o sopro (lê --breath, escrito a cada quadro pela sessão). */
+.breath-ring {
+  width: 150px;
+  aspect-ratio: 1;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.5);
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02) 70%, transparent);
+  box-shadow: 0 0 40px rgba(255, 214, 170, 0.18);
+  transform: scale(calc(0.7 + var(--breath) * 0.3));
+  opacity: 0.35;
+  transition: opacity 1.2s ease;
+}
+.breath-ring.is-on { opacity: 0.9; }
+
 .fx-stage {
   position: relative;
   /* Cabe na altura da tela: o restante do player ocupa ~525px. Em telas muito baixas, rola. */
@@ -410,6 +454,331 @@ button {
 .arch-quadrant path,
 .arch-quadrant rect {
   transition: fill 0.6s var(--ease-calm), stroke 0.6s var(--ease-calm), opacity 0.6s var(--ease-calm);
+}
+
+
+/* ══ Estilo Ardósia (Odonto Coriolano) ══════════════════════════════════
+ * Ligado por data-estilo="ardosia" no <html>. Tipografia contemporânea, cartões sem borda
+ * com sombra macia, botões com leve volume, lavanda nos detalhes e ouro só no logo.
+ * Seletores sem @layer: vencem as utilities do Tailwind de propósito, só neste estilo.
+ */
+[data-estilo="ardosia"] {
+  --display-font: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --ui-font: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --primary-2: #5868a0;
+  --lilac: #8e7ddf;
+  --lilac-ink: #5e4cb8;
+  --lilac-soft: #efecfd;
+  --gold: #c2a060;
+  --gold-soft: #f6eedd;
+  --gold-ink: #8a6a2e;
+  --logo-ink: var(--primary);
+  --shadow-ink: #3e4c78;
+  --card-shadow: 0 1px 2px rgba(27, 34, 54, 0.05), 0 12px 26px -18px rgba(62, 76, 120, 0.32);
+  --card-shadow-hover: 0 1px 2px rgba(27, 34, 54, 0.06), 0 18px 34px -20px rgba(62, 76, 120, 0.45);
+  --tone-green: #2a8a6c;
+  --tone-green-soft: #e3f4ed;
+  --tone-lilac: #5e4cb8;
+  --tone-lilac-soft: #efecfd;
+  --tone-aqua: #3974a6;
+  --tone-aqua-soft: #e4eff8;
+}
+[data-estilo="ardosia"] body {
+  font-feature-settings: normal;
+}
+/* Títulos que eram serifados: mesma escala óptica, em sans firme. */
+[data-estilo="ardosia"] .font-serif {
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  font-size-adjust: 0.4;
+  font-feature-settings: normal;
+}
+[data-estilo="ardosia"] .eyebrow {
+  font-weight: 600;
+  letter-spacing: 0.18em;
+}
+[data-estilo="ardosia"] .nav-card,
+[data-estilo="ardosia"] .soft-card {
+  border-color: transparent;
+  border-radius: 22px;
+  box-shadow: var(--card-shadow);
+}
+[data-estilo="ardosia"] .nav-card:hover {
+  box-shadow: var(--card-shadow-hover);
+}
+[data-estilo="ardosia"] .nav-card .nav-card-icon {
+  border-radius: 15px;
+}
+[data-estilo="ardosia"] .btn-primary {
+  background: linear-gradient(180deg, var(--primary-2), var(--primary));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 12px 22px -14px var(--primary);
+  border-radius: 16px;
+  font-weight: 600;
+}
+[data-estilo="ardosia"] .btn-wa {
+  background: linear-gradient(180deg, color-mix(in srgb, #21a35c 82%, #fff), #21a35c);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 12px 22px -14px #21a35c;
+  border-radius: 16px;
+  font-weight: 600;
+}
+[data-estilo="ardosia"] .btn-outline {
+  border-color: transparent;
+  box-shadow: inset 0 0 0 1px var(--border), 0 1px 2px rgba(27, 34, 54, 0.04);
+  border-radius: 16px;
+  font-weight: 600;
+}
+[data-estilo="ardosia"] .btn-outline:hover {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lilac) 55%, var(--border));
+}
+
+/* Texto com degradê lavanda → ardósia (uma palavra do título). */
+.ink-gradient {
+  background: linear-gradient(90deg, var(--lilac-ink, var(--accent-strong)), var(--primary-2, var(--primary)));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Halo do herói Ardósia: lavanda e ouro muito diluídos. */
+.ard-hero-glow {
+  position: absolute;
+  left: -20%;
+  right: -20%;
+  top: -70px;
+  height: 340px;
+  pointer-events: none;
+  background:
+    radial-gradient(40% 36% at 30% 30%, color-mix(in srgb, var(--lilac, var(--accent)) 16%, transparent), transparent 70%),
+    radial-gradient(36% 30% at 72% 26%, color-mix(in srgb, var(--gold, var(--accent)) 14%, transparent), transparent 70%);
+  filter: blur(10px);
+}
+
+/* Cartão de destaque (azul-ardósia profundo com aro dourado decorativo). */
+.ard-feature {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #46568a 0%, #303b62 62%, #2a3253 100%);
+  color: #fff;
+}
+.ard-feature::after {
+  content: "";
+  position: absolute;
+  right: -30px;
+  top: -40px;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  border: 1px solid rgba(233, 209, 157, 0.28);
+  box-shadow: 0 0 0 14px rgba(233, 209, 157, 0.05);
+  pointer-events: none;
+}
+
+/* Status "Aberto agora" com ponto que respira. */
+.open-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #2fa56a;
+  box-shadow: 0 0 0 3px rgba(47, 165, 106, 0.16);
+  animation: open-pulse 2.6s ease-in-out infinite;
+}
+.open-dot[data-open="false"] {
+  background: var(--gold, var(--accent));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold, var(--accent)) 20%, transparent);
+  animation: none;
+}
+@keyframes open-pulse {
+  0%, 100% { box-shadow: 0 0 0 3px rgba(47, 165, 106, 0.16); }
+  50% { box-shadow: 0 0 0 6px rgba(47, 165, 106, 0.04); }
+}
+
+/* Rodapé com fade em vez de borda. */
+.foot-fade {
+  background: linear-gradient(to top, var(--bg) 64%, color-mix(in srgb, var(--bg) 0%, transparent));
+}
+
+/* ── Logo perolado Odonto Coriolano ────────────────────────────────────
+ * Disco de pérola, aro dourado que gira devagar, um satélite em órbita e um brilho que passa.
+ * cpl-idle: repouso do herói. cpl-drawing: abertura (o contorno nasce em ouro e assenta no azul).
+ * cpl-mini: versão de cabeçalho, sem aura, sem satélite e sem brilhos.
+ */
+.cpl { display: block; width: 100%; height: 100%; overflow: visible; }
+.cpl .cpl-gold { opacity: 0; }
+.cpl-spark { opacity: 0; }
+.cpl-aura, .cpl-ring, .cpl-ring2, .cpl-orbit, .cpl-disc, .cpl-float { transform-box: view-box; transform-origin: 60px 60px; }
+.cpl-spark { transform-box: fill-box; transform-origin: center; }
+.cpl-ring, .cpl-ring2 { transform: rotate(-90deg); }
+.cpl-mini .cpl-aura, .cpl-mini .cpl-ring2, .cpl-mini .cpl-orbit, .cpl-mini .cpl-spark, .cpl-mini .cpl-shine { display: none; }
+
+.cpl-idle .cpl-aura { animation: cpl-aura 7s ease-in-out infinite; }
+.cpl-idle .cpl-float { animation: cpl-float 6.5s ease-in-out infinite; }
+.cpl-idle .cpl-shine { animation: cpl-shine-loop 9s cubic-bezier(0.45, 0.05, 0.25, 1) 1.4s infinite; }
+.cpl-idle .cpl-spark { animation: cpl-twinkle 5s ease-in-out 0.6s infinite; }
+.cpl-idle .cpl-ring { animation: cpl-spin-ring 26s linear infinite; }
+.cpl-idle .cpl-orbit { animation: cpl-spin 22s linear infinite; }
+
+.cpl-drawing .cpl-gold { animation: cpl-fade-out 0.7s ease 1.45s both; }
+.cpl-drawing .cpl-gold path { stroke-dasharray: 1; animation: cpl-draw 1.25s cubic-bezier(0.65, 0, 0.35, 1) 0.2s both; }
+.cpl-drawing .cpl-ink { animation: cpl-fade-in 0.7s ease 1.25s both; }
+.cpl-drawing .cpl-wave { stroke-dasharray: 1; animation: cpl-draw 0.75s cubic-bezier(0.65, 0, 0.35, 1) 1s both; }
+.cpl-drawing .cpl-ring { stroke-dasharray: 1; animation: cpl-draw 1.15s cubic-bezier(0.65, 0, 0.35, 1) 0.4s both; }
+.cpl-drawing .cpl-ring2 { stroke-dasharray: 1; animation: cpl-draw 1.3s cubic-bezier(0.65, 0, 0.35, 1) 0.6s both; }
+.cpl-drawing .cpl-disc { animation: cpl-disc-in 0.85s cubic-bezier(0.2, 0.8, 0.2, 1) 0.9s both; }
+.cpl-drawing .cpl-aura { animation: cpl-fade-in 1s ease 1s both; }
+.cpl-drawing .cpl-shine { animation: cpl-shine-once 1s cubic-bezier(0.45, 0.05, 0.25, 1) 1.8s both; }
+.cpl-drawing .cpl-spark { animation: cpl-pop 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) 2s both; }
+.cpl-drawing .cpl-sat { animation: cpl-fade-in 0.6s ease 1.9s both; }
+
+@keyframes cpl-aura { 0%, 100% { transform: scale(0.92); opacity: 0.7; } 50% { transform: scale(1.04); opacity: 1; } }
+@keyframes cpl-float { 0%, 100% { transform: translateY(1px); } 50% { transform: translateY(-1.6px); } }
+@keyframes cpl-spin { to { transform: rotate(360deg); } }
+@keyframes cpl-spin-ring { from { transform: rotate(-90deg); } to { transform: rotate(270deg); } }
+@keyframes cpl-shine-loop { 0%, 70% { transform: translateX(0); } 100% { transform: translateX(150px); } }
+@keyframes cpl-shine-once { from { transform: translateX(0); } to { transform: translateX(150px); } }
+@keyframes cpl-twinkle {
+  0%, 58%, 100% { opacity: 0; transform: scale(0.35) rotate(0deg); }
+  72% { opacity: 1; transform: scale(1) rotate(45deg); }
+  86% { opacity: 0.2; transform: scale(0.6) rotate(80deg); }
+}
+@keyframes cpl-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes cpl-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes cpl-fade-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes cpl-disc-in { from { opacity: 0; transform: scale(0.72); } to { opacity: 1; transform: none; } }
+@keyframes cpl-pop {
+  0% { opacity: 0; transform: scale(0.2) rotate(-40deg); }
+  60% { opacity: 1; transform: scale(1.18) rotate(12deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0); }
+}
+
+/* ── Abertura na primeira visita ────────────────────────────────────────
+ * O logo nasce em ouro sobre o azul-noite, o nome aparece, e o logo voa até o herói
+ * enquanto o fundo se dissolve. Um toque pula. Com movimento reduzido, não aparece.
+ */
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 8vh;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.splash-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(55% 34% at 50% 42%, rgba(198, 164, 98, 0.2), transparent 72%),
+    radial-gradient(80% 60% at 50% 100%, rgba(142, 125, 223, 0.22), transparent 70%),
+    #121829;
+  animation: cpl-fade-out 0.75s cubic-bezier(0.65, 0, 0.35, 1) 3.05s forwards;
+}
+.splash-logo {
+  width: 150px;
+  height: 150px;
+  will-change: transform;
+  animation: splash-fly 0.8s cubic-bezier(0.65, 0, 0.35, 1) 3s forwards;
+}
+.splash-word {
+  margin-top: 18px;
+  font: 600 1.5rem/1 "Quicksand", var(--ui-font);
+  letter-spacing: 0.01em;
+  color: #f3eee4;
+  white-space: nowrap;
+  animation: splash-word 1s cubic-bezier(0.2, 0.8, 0.2, 1) 1.55s both, cpl-fade-out 0.4s ease 2.9s forwards;
+}
+.splash-tag {
+  margin-top: 9px;
+  padding-left: 0.3em;
+  font: 600 0.64rem/1 var(--ui-font);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: #d9be86;
+  animation: splash-tag 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) 1.85s both, cpl-fade-out 0.4s ease 2.9s forwards;
+}
+.splash-skip {
+  position: absolute;
+  bottom: max(1.5rem, env(safe-area-inset-bottom));
+  font: 500 0.7rem/1 var(--ui-font);
+  letter-spacing: 0.04em;
+  color: rgba(243, 238, 228, 0.45);
+  animation: cpl-fade-in 0.6s ease 1.2s both, cpl-fade-out 0.3s ease 2.8s forwards;
+}
+.splash[data-skip="true"] {
+  animation: cpl-fade-out 0.32s ease forwards;
+  pointer-events: none;
+}
+.splash[data-skip="true"] * {
+  animation-play-state: paused;
+}
+@keyframes splash-fly { to { transform: translate(var(--dx, 0px), var(--dy, 0px)) scale(var(--s, 1)); } }
+@keyframes splash-word { from { opacity: 0; transform: translateY(8px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes splash-tag { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* A Home espera atrás da abertura: as entradas ficam pausadas até o logo pousar. */
+[data-splash="on"] .rise-in {
+  animation-play-state: paused;
+}
+[data-splash] [data-hero-logo] {
+  opacity: 0;
+}
+
+/* ── Painel: abas com indicador deslizante, toast e folhas ──────────── */
+.tabs-ind {
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+[data-estilo="ardosia"] .tabs-ind {
+  background: linear-gradient(180deg, var(--primary-2), var(--primary));
+  box-shadow: 0 8px 16px -10px var(--primary);
+}
+[data-estilo="ardosia"] .tabs-shell {
+  border-color: transparent;
+  box-shadow: 0 1px 2px rgba(27, 34, 54, 0.05), 0 8px 20px -16px rgba(62, 76, 120, 0.4);
+}
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+.toast {
+  animation: toast-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes sheet-up {
+  from { transform: translateY(24px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+.sheet-up {
+  animation: sheet-up 0.38s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.presets-card {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--lilac-soft, var(--accent-soft)) 92%, #fff) 0%, color-mix(in srgb, var(--primary) 9%, #fff) 100%);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lilac, var(--accent)) 24%, transparent);
+}
+.preset-tile {
+  background: rgba(255, 255, 255, 0.82);
+  box-shadow: 0 1px 2px rgba(27, 34, 54, 0.05), 0 8px 16px -14px rgba(62, 76, 120, 0.5);
+}
+.preset-tile[aria-pressed="true"] {
+  background: #fff;
+  box-shadow: inset 0 0 0 1.5px var(--primary), 0 8px 16px -12px rgba(62, 76, 120, 0.55);
+}
+.wa-bubble {
+  background: #e7f8dc;
+  border-radius: 14px 14px 14px 4px;
+}
+.qr-card {
+  background:
+    radial-gradient(70% 90% at 100% 0%, rgba(194, 160, 96, 0.22), transparent 60%),
+    linear-gradient(150deg, color-mix(in srgb, var(--primary) 88%, #fff), color-mix(in srgb, var(--primary) 82%, #000));
+  color: #fff;
+}
+.heat-cell {
+  transition: transform 0.2s var(--ease-calm);
+}
+.heat-cell:hover {
+  transform: scale(1.18);
 }
 
 @media (prefers-reduced-motion: reduce) {

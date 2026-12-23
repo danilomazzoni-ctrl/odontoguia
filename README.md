@@ -32,7 +32,7 @@ Faz o typecheck e gera `dist/`. `npm run preview` serve o build localmente.
 | `/:slug/alivio` · `?play=<id>` | Catálogo do Alívio Somático · player em tela cheia |
 | `/:slug/higiene` · `?aba=guias` | Timer Guiado de 2 min · Guias & Placa (+ lembrete `.ics`) |
 | `/:slug/primeira-consulta` | Primeira Consulta |
-| `/:slug/clinica` | Envio Rápido (uso interno: copiar mensagem / abrir WhatsApp) e métricas locais |
+| `/:slug/clinica` | Painel da clínica (uso interno): Roteiro, Envio rápido (QR da recepção, busca, prévia da mensagem) e Métricas de uso |
 
 Clínicas de exemplo: `/instituto-alencar` (alias `/dr-alencar`), `/dra-clara-mendes` (alias `/dra-clara`,
 Verde Floresta + Ouro) e `/clinica-nobre`.
@@ -44,6 +44,11 @@ Acrescente uma entrada em [src/data/clinics.ts](src/data/clinics.ts): `slug`, `n
 botão pede horário pelo WhatsApp), `linkGoogleAvaliacao`, `endereco`, `orientacoesChegada` e, se quiser,
 `theme` com as cores (`bg`, `surface`, `primary`, `accent`, `accentSoft`, `text`…). O tema, o manifesto
 do PWA e a cor da barra do navegador acompanham a clínica.
+
+`estilo: 'ardosia'` liga o visual completo da Odonto Coriolano: Plus Jakarta Sans, cartões em grade com
+sombra macia, saudação e status "Aberto agora" (a partir de `expediente`), logo perolado com aro dourado
+e uma abertura animada na primeira visita (`odontoguia.splash.<slug>`; não aparece com movimento reduzido
+nem na pré-visualização do dentista).
 
 > Os números de WhatsApp e os links de avaliação das clínicas de exemplo são fictícios.
 
@@ -76,16 +81,28 @@ curtas entram nos primeiros ciclos quando não atropelam uma fala, e o MP3 tem e
 prática (a Pausa em Silêncio gera `pausa-silencio-2.mp3` a `-5.mp3`). Trechos já sintetizados ficam em
 cache em `scripts/.cache/` (fora do git) e arquivos sem mudança são pulados (`--force` refaz).
 
-## Métricas (opcional, anônimas)
+## Métricas
 
-Sem configuração, os eventos (aberturas, plays, cliques em WhatsApp…) ficam só no `localStorage` do
-aparelho e aparecem em `/:slug/clinica` como “Métricas locais (demo)”. Para centralizar:
+**Uso do painel (sempre ligado, sem servidor).** Cada envio feito no painel (roteiro, envio rápido, QR)
+entra num histórico do próprio aparelho ([envios.ts](src/lib/envios.ts), `odontoguia.envios.v1`): o modelo
+ou a mensagem, o conteúdo do roteiro em códigos (`po:extracao`, `al:soltar-mandibula`, `ret:7`…), o canal
+e a hora. Nunca o paciente, o telefone digitado ou o recado. Daí saem a aba Métricas (pacientes orientados,
+roteiros, dias com uso, ritmo de 12 semanas, mais enviados, conquistas), o "Mais enviados" e o aviso
+"Enviado há 2 min" do Envio rápido, e as sugestões "Você costuma incluir…" do Roteiro.
 
-1. Rode [supabase/migrations/001_aberturas.sql](supabase/migrations/001_aberturas.sql) no projeto
-   Supabase (tabela `aberturas`: slug, evento, rota sem query string, data; a chave anon só insere).
-2. Defina `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` no ambiente do build (Vercel).
+**Uso dos pacientes (opcional, anônimo).** Os eventos do lado do paciente (aberturas, plays, cliques em
+WhatsApp…) também vão para o `localStorage`; para ver o total de todos os aparelhos:
 
-O resumo mensal por clínica está na view `aberturas_por_mes` (consulte com a service role ou no SQL editor).
+1. Rode [001_aberturas.sql](supabase/migrations/001_aberturas.sql) no projeto Supabase (tabela
+   `aberturas`: slug, evento, rota sem query string, data; a chave anon só insere).
+2. Rode [002_resumo_pacientes.sql](supabase/migrations/002_resumo_pacientes.sql): a função
+   `resumo_pacientes` devolve só três contagens por clínica e mês (viram o roteiro, abriram os cuidados,
+   fizeram uma pausa). Quem tem a chave anon consegue ler esses totais.
+3. Defina `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` no ambiente do build (Vercel).
+
+Com isso, a aba Métricas ganha o cartão "Como os pacientes usam". "Viram o roteiro" conta uma vez cada
+roteiro aberto em cada aparelho (rota virtual `/<slug>/roteiro`). O resumo mensal completo continua na view
+`aberturas_por_mes` (service role ou SQL editor).
 
 ## Acesso ao painel da clínica (senha no servidor)
 
@@ -126,7 +143,9 @@ uso offline básico.
 - Checklists e preferências ficam no `localStorage` do aparelho (`odontoguia.*`).
 - O lembrete de calendário é um `.ics` criado no próprio aparelho; nada é enviado.
 - As métricas remotas, se ligadas, levam só slug, evento e rota.
-- O WhatsApp do Envio Rápido abre sem número: a clínica escolhe o contato no próprio aplicativo.
+- O histórico de envios do painel fica no aparelho da clínica e não guarda paciente, telefone nem recado.
+- O WhatsApp do Envio rápido abre sem número; se a clínica digitar um número, ele é usado só naquele
+  link e não fica salvo.
 - Nenhum relato do paciente vai para LLMs; não há chat com IA.
 
 Pós-Op e Alívio exibem: “Este conteúdo apoia o acompanhamento do seu dentista e não substitui

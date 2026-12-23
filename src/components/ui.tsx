@@ -51,9 +51,9 @@ export function NavCard({to, icon: Icon, title, description, tone = 'green', cla
     <Link
       to={to}
       style={vars}
-      className={`group flex min-h-[88px] items-center gap-4 rounded-2xl border border-line bg-surface px-4 py-4 transition-[border-color,transform,box-shadow] duration-500 ease-calm hover:border-[color-mix(in_srgb,var(--tone)_45%,var(--border))] hover:shadow-[0_12px_30px_-22px_var(--tone)] active:scale-[0.995] ${className}`}
+      className={`nav-card group flex min-h-[88px] items-center gap-4 rounded-2xl border border-line bg-surface px-4 py-4 transition-[border-color,transform,box-shadow] duration-500 ease-calm hover:border-[color-mix(in_srgb,var(--tone)_45%,var(--border))] hover:shadow-[0_12px_30px_-22px_var(--tone)] active:scale-[0.995] ${className}`}
     >
-      <span className="grid size-[52px] shrink-0 place-items-center rounded-2xl bg-[var(--tone-soft)] text-[var(--tone)] ring-1 ring-[color-mix(in_srgb,var(--tone)_14%,transparent)] transition-transform duration-500 ease-calm group-hover:scale-[1.04]">
+      <span className="nav-card-icon grid size-[52px] shrink-0 place-items-center rounded-2xl bg-[var(--tone-soft)] text-[var(--tone)] ring-1 ring-[color-mix(in_srgb,var(--tone)_14%,transparent)] transition-transform duration-500 ease-calm group-hover:scale-[1.04]">
         <Icon className="size-7" strokeWidth={STROKE + 0.15} />
       </span>
       <span className="min-w-0 flex-1">
@@ -110,6 +110,42 @@ export function Segmented<T extends string>({options, value, onChange, label, si
           )
         })}
       </div>
+    </div>
+  )
+}
+
+/* ── Abas de largura fixa com indicador deslizante ──────────────────── */
+
+export function Tabs<T extends string>({options, value, onChange, label}: {options: {id: T; label: string}[]; value: T; onChange: (v: T) => void; label: string}) {
+  const index = Math.max(0, options.findIndex(o => o.id === value))
+  const onKey = (e: React.KeyboardEvent) => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return
+    const next = (index + (e.key === 'ArrowRight' ? 1 : options.length - 1)) % options.length
+    onChange(options[next].id)
+  }
+  return (
+    <div role="tablist" aria-label={label} onKeyDown={onKey} className="tabs-shell relative grid rounded-2xl border border-line bg-surface p-1" style={{gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))`}}>
+      <span
+        aria-hidden="true"
+        className="tabs-ind absolute top-1 bottom-1 left-1 rounded-xl bg-primary"
+        style={{width: `calc((100% - 8px) / ${options.length})`, transform: `translateX(${index * 100}%)`}}
+      />
+      {options.map(o => {
+        const on = o.id === value
+        return (
+          <button
+            key={o.id}
+            role="tab"
+            type="button"
+            aria-selected={on}
+            tabIndex={on ? 0 : -1}
+            onClick={() => onChange(o.id)}
+            className={`relative z-[1] min-h-10 rounded-xl px-2 text-[0.8rem] font-semibold whitespace-nowrap transition-colors duration-300 ${on ? 'text-on-primary' : 'text-muted hover:text-ink'}`}
+          >
+            {o.label}
+          </button>
+        )
+      })}
     </div>
   )
 }
@@ -194,9 +230,9 @@ export function Disclaimer({className = ''}: {className?: string}) {
 const base = 'inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-3.5 [&>svg]:shrink-0 text-[0.9rem] font-medium whitespace-nowrap transition-[background-color,border-color,color,transform] duration-300 active:scale-[0.99] disabled:opacity-50'
 
 export const buttonClass = {
-  primary: `${base} bg-primary text-on-primary hover:opacity-95`,
-  whatsapp: `${base} bg-[#1FA855] text-white hover:bg-[#1A944B] shadow-[0_10px_24px_-16px_rgba(31,168,85,0.65)]`,
-  outline: `${base} border border-accent/60 bg-surface text-ink hover:border-accent`,
+  primary: `${base} btn-primary bg-primary text-on-primary hover:opacity-95`,
+  whatsapp: `${base} btn-wa bg-[#1FA855] text-white hover:bg-[#1A944B] shadow-[0_10px_24px_-16px_rgba(31,168,85,0.65)]`,
+  outline: `${base} btn-outline border border-accent/60 bg-surface text-ink hover:border-accent`,
   ghost: `${base} text-ink hover:bg-accent-soft/60`,
 }
 

@@ -19,6 +19,15 @@ const SUPABASE_TABLE = (env.VITE_SUPABASE_TABLE as string | undefined) || 'abert
 
 export const remoteAnalytics = Boolean(SUPABASE_URL && SUPABASE_KEY)
 
+/**
+ * Cabeçalhos do Supabase. A chave nova (sb_publishable_…) vai só em `apikey`; a antiga (anon, um JWT
+ * que começa com "eyJ") também precisa de `Authorization: Bearer`.
+ */
+function supabaseHeaders(): Record<string, string> {
+  const key = SUPABASE_KEY ?? ''
+  return {apikey: key, ...(key.startsWith('eyJ') ? {Authorization: `Bearer ${key}`} : {}), 'Content-Type': 'application/json'}
+}
+
 function readAll(): Entry[] {
   try {
     const raw = localStorage.getItem(KEY)
@@ -42,12 +51,7 @@ export function track(slug: string, evento: AnalyticsEvent, rota: string) {
     void fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}`, {
       method: 'POST',
       keepalive: true,
-      headers: {
-        apikey: SUPABASE_KEY!,
-        Authorization: `Bearer ${SUPABASE_KEY}`,
-        'Content-Type': 'application/json',
-        Prefer: 'return=minimal',
-      },
+      headers: {...supabaseHeaders(), Prefer: 'return=minimal'},
       body: JSON.stringify({slug: entry.slug, evento: entry.evento, rota: entry.rota}),
     }).catch(() => { /* rede indisponível: a métrica local já foi gravada */ })
   }
@@ -74,4 +78,29 @@ export function localMonthStats(slug: string) {
 
 export function clearLocalStats() {
   try { localStorage.removeItem(KEY) } catch { /* nada a limpar */ }
+}
+
+export type PatientUsage = {viramRoteiro: number; viramCuidados: number; pausas: number}
+
+/**
+ * "Como os pacientes usam": totais anônimos do mês, lidos do Supabase pela função
+ * resumo_pacientes (supabase/migrations/002_resumo_pacientes.sql), que devolve só contagens.
+ * Sem Supabase configurado, devolve null e o painel esconde o cartão.
+ */
+export async function fetchPatientUsage(slug: string, from: Date, to: Date): Promise<PatientUsage | null> {
+  if (!remoteAnalytics) return null
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/resumo_pacientes`, {
+      method: 'POST',
+      headers: supabaseHeaders(),
+      body: JSON.stringify({p_slug: slug, p_inicio: from.toISOString(), p_fim: to.toISOString()}),
+    })
+    if (!res.ok) return null
+    const rows = (await res.json()) as {viram_roteiro?: number; viram_cuidados?: number; pausas?: number}[]
+    const row = Array.isArray(rows) ? rows[0] : undefined
+    if (!row) return null
+    return {viramRoteiro: Number(row.viram_roteiro) || 0, viramCuidados: Number(row.viram_cuidados) || 0, pausas: Number(row.pausas) || 0}
+  } catch {
+    return null
+  }
 }

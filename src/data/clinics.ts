@@ -51,6 +51,9 @@ export type ClinicPhoto = {
 
 export type ClinicModuleKey = 'posOp' | 'alivio' | 'higiene' | 'primeiraConsulta'
 
+/** Expediente estruturado (para o aviso "Aberto agora"). dias: 0 = domingo … 6 = sábado. */
+export type ClinicHours = {dias: number[]; abre: string; fecha: string}
+
 export type ClinicAreas = {
   posOp?: boolean
   alivio?: boolean
@@ -75,6 +78,11 @@ export type Clinic = {
   marca?: 'dente' | 'monograma' | 'coriolano'
   /** Tipografia do nome da clínica no cabeçalho. */
   brandFont?: 'serif' | 'rounded'
+  /**
+   * Estilo visual completo. 'ardosia': tipografia contemporânea, cartões em grade com sombras
+   * macias, logo perolado com aro dourado e abertura animada na primeira visita.
+   */
+  estilo?: 'ardosia'
   /** Indica a matriz/vitrine completa do OdontoGuia (exibida na raiz /). */
   isMatriz?: boolean
   /** Clínica de demonstração (permite exibir dica de senha no painel interno). */
@@ -92,6 +100,8 @@ export type Clinic = {
   linkGoogleAvaliacao: string
   endereco: string
   horarios?: string[]
+  /** Mesmo expediente de `horarios`, em formato que o app entende. */
+  expediente?: ClinicHours[]
   orientacoesChegada: string
   /** Título da tela inicial (padrão: "Cuidado Diário"). */
   headline?: string
@@ -149,12 +159,17 @@ export const clinics: Record<string, Clinic> = {
     iniciaisMonograma: 'OC',
     marca: 'coriolano',
     brandFont: 'rounded',
+    estilo: 'ardosia',
     loginEquipe: true,
     whatsapp: '5511916919400',
     linkAgenda: '',
     linkGoogleAvaliacao: 'https://www.google.com/maps/search/?api=1&query=Odonto+Coriolano+Vila+Romana+S%C3%A3o+Paulo',
     endereco: 'R. Coriolano, 287 - Vila Romana, São Paulo',
     horarios: ['Seg à Sex · 9:00 - 19:00*', 'Sáb · 10:00 - 14:00'],
+    expediente: [
+      {dias: [1, 2, 3, 4, 5], abre: '09:00', fecha: '19:00'},
+      {dias: [6], abre: '10:00', fecha: '14:00'},
+    ],
     orientacoesChegada: 'R. Coriolano, 287 – Vila Romana. Chegue 10 minutos antes da consulta.',
     headline: 'Cuidado Diário',
     equipe: [
@@ -248,22 +263,22 @@ export const clinics: Record<string, Clinic> = {
       {src: '/clinics/odonto-coriolano/consultorio.jpg', legenda: 'Consultório moderno'},
       {src: '/clinics/odonto-coriolano/atendimento.jpg', legenda: 'Cuidado humanizado'},
     ],
-    // Azul-Ardósia do logo + Bronze quente do site.
+    // Ardósia: o azul do logo da clínica, lavanda nos destaques e ouro só no logo e nos detalhes.
     theme: {
-      bg: '#F6F7FA',
+      bg: '#F4F6FB',
       surface: '#FFFFFF',
-      border: '#E2E6EF',
-      primary: '#46567F',
+      border: '#E3E7F1',
+      primary: '#3E4C78',
       onPrimary: '#FFFFFF',
-      accent: '#8B5628',
-      accentStrong: '#6F4019',
-      accentSoft: '#F3ECE5',
-      text: '#1F293D',
-      muted: '#5D667A',
-      alertBg: '#F9F3EC',
-      alertBorder: '#DFC7AF',
-      alertText: '#5F3B1A',
-      playerBg: '#1C253B',
+      accent: '#7262CF',
+      accentStrong: '#5E4CB8',
+      accentSoft: '#EFECFD',
+      text: '#1B2236',
+      muted: '#5F667C',
+      alertBg: '#FBF5EA',
+      alertBorder: '#E5CFA2',
+      alertText: '#664A1A',
+      playerBg: '#141B30',
     },
   },
   'dra-clara-mendes': {
