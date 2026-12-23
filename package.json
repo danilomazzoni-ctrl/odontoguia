@@ -11,7 +11,8 @@
     "preview": "vite preview",
     "audio:generate": "node scripts/generate-audio.mjs",
     "icons": "node scripts/build-icons.mjs",
-    "clinic:password": "node scripts/clinic-password.mjs"
+    "clinic:password": "node scripts/clinic-password.mjs",
+    "clinic:vercel": "node scripts/clinic-vercel-env.mjs"
   },
   "dependencies": {
     "lucide-react": "^1.95.0",

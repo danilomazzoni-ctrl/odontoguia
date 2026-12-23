@@ -516,14 +516,14 @@ function ArdosiaNav({
             style={delay()}
             className="nav-card ard-feature rise-in col-span-2 flex min-h-[86px] items-center gap-3.5 rounded-[22px] px-4 py-4 transition-transform duration-500 ease-calm active:scale-[0.99]"
           >
-            <span className="grid size-12 shrink-0 place-items-center rounded-[15px] bg-white/10 text-[#F0DCAA] ring-1 ring-[rgba(240,220,170,0.32)]">
+            <span className="grid size-12 shrink-0 place-items-center rounded-[15px] bg-[var(--lilac-soft,var(--tone-lilac-soft))] text-[var(--lilac-ink,var(--tone-lilac))]">
               <ClipboardIcon className="size-[24px]" strokeWidth={STROKE + 0.15} />
             </span>
             <span className="relative min-w-0 flex-1">
-              <span className="block text-[1rem] font-semibold text-white">Depois do procedimento</span>
-              <span className="mt-0.5 block text-[0.79rem] leading-snug text-white/75">Cuidados do primeiro dia à recuperação, com checklist</span>
+              <span className="block text-[1rem] font-semibold text-ink">Depois do procedimento</span>
+              <span className="mt-0.5 block text-[0.79rem] leading-snug text-muted">Cuidados do primeiro dia à recuperação, com checklist</span>
             </span>
-            <ChevronRight className="relative size-[18px] shrink-0 text-[#F0DCAA]" strokeWidth={STROKE} />
+            <ChevronRight className="relative size-[18px] shrink-0 text-accent" strokeWidth={STROKE} />
           </Link>
         )}
 
