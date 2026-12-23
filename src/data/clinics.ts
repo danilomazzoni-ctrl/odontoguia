@@ -174,16 +174,6 @@ export const clinics: Record<string, Clinic> = {
     headline: 'Cuidado Diário',
     equipe: [
       {
-        id: 'ana-paula',
-        nome: 'Dra. Ana Paula Vilela Giometti',
-        nomeCurto: 'Dra. Ana Paula',
-        cro: '63119',
-        login: true,
-        foto: '/clinics/odonto-coriolano/dra-ana-paula.jpg',
-        destaques: ['Odontopediatria USP', 'Implantes', 'Odontologia Hospitalar', 'Laserterapia', 'Óxido Nitroso'],
-        bio: 'Formada pela Universidade de Marília em 1993, com Pós-Graduação em Odontopediatria pela USP e Curso de Dentística Estética Adesiva pela USP. Realiza capacitação profissional com ciclos periódicos de 3 anos pela ABO do Paraná para clínicas de bebês, câncer bucal, atendimento a gestantes e outros pacientes de risco. Especialista em Implantes e Odontologia Hospitalar pela Faculdade Santa Marcelina, Pós-Graduação em Pacientes Oncológicos pelo Einstein, habilitação em Laserterapia e em sedação medicamentosa com óxido nitroso na odontologia pela Associação Paulista de Implantodontia e Ortodontia. Utiliza protocolo do IPEN/USP.',
-      },
-      {
         id: 'maria-amalia',
         nome: 'Dra. Maria Amália de Toledo Mazzoni',
         nomeCurto: 'Dra. Maria Amália',
@@ -192,6 +182,16 @@ export const clinics: Record<string, Clinic> = {
         foto: '/clinics/odonto-coriolano/dra-maria-amalia.jpg',
         destaques: ['Ortodontia', 'Ortopedia Funcional', 'Periodontia', 'Microcirurgia', 'Laserterapia'],
         bio: 'Formada pela Universidade de Marília em 1994, com Pós-Graduação em Ortodontia e Ortopedia Funcional dos Maxilares. Aperfeiçoamento em Periodontia e aprimoramento em Microcirurgia e Cirurgia Plástica Experimental pela UNESP de Botucatu. Especialista em Ortodontia com habilitação em Laserterapia. Utiliza protocolo do IPEN/USP.',
+      },
+      {
+        id: 'ana-paula',
+        nome: 'Dra. Ana Paula Vilela Giometti',
+        nomeCurto: 'Dra. Ana Paula',
+        cro: '63119',
+        login: true,
+        foto: '/clinics/odonto-coriolano/dra-ana-paula.jpg',
+        destaques: ['Odontopediatria USP', 'Implantes', 'Odontologia Hospitalar', 'Laserterapia', 'Óxido Nitroso'],
+        bio: 'Formada pela Universidade de Marília em 1993, com Pós-Graduação em Odontopediatria pela USP e Curso de Dentística Estética Adesiva pela USP. Realiza capacitação profissional com ciclos periódicos de 3 anos pela ABO do Paraná para clínicas de bebês, câncer bucal, atendimento a gestantes e outros pacientes de risco. Especialista em Implantes e Odontologia Hospitalar pela Faculdade Santa Marcelina, Pós-Graduação em Pacientes Oncológicos pelo Einstein, habilitação em Laserterapia e em sedação medicamentosa com óxido nitroso na odontologia pela Associação Paulista de Implantodontia e Ortodontia. Utiliza protocolo do IPEN/USP.',
       },
       {
         id: 'juliana',

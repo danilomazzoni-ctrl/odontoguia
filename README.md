@@ -73,8 +73,13 @@ npm run audio:generate -- --dry-run
 npm run audio:generate
 ```
 
-Voz padrão: `pt-BR-FranciscaNeural` com estilo calmo. Outras: `--voice=pt-BR-AntonioNeural`,
-`--voice=pt-BR-ThalitaMultilingualNeural`, ou `--provider=gemini --voice=Achernar`.
+Voz padrão (temporária): `pt-BR-YaraNeural` no Azure Speech com ritmo calmo, sereno e lento
+(no futuro a narração definitiva será `Achernar` via Gemini TTS: `--provider=gemini --voice=Achernar`).
+Outras opções Azure: `--voice=pt-BR-FranciscaNeural`, `--voice=pt-BR-AntonioNeural`,
+`--voice=pt-BR-ThalitaMultilingualNeural`.
+O player também sorteia uma música de fundo calma do Fractal entre 5 faixas em `public/audio/musicas/`
+(`amanhecer`, `amanhecer-2`, `subgrave-profundo`, `dissolver-se`, `samurai-zen`), sem repetir as mais
+recentes e com botão discreto para ligar/desligar.
 O script lê os roteiros de [src/data/practices.ts](src/data/practices.ts) e a mesma linha do tempo do
 player ([src/audio/timeline.ts](src/audio/timeline.ts)): cada fala entra no início da etapa, as deixas
 curtas entram nos primeiros ciclos quando não atropelam uma fala, e o MP3 tem exatamente a duração da

@@ -1,5 +1,5 @@
 import {useEffect, useRef, useState} from 'react'
-import {Bell, BellOff, Box, Captions, ChevronLeft, Maximize2, Minimize2, Pause, Play, RotateCcw, RotateCw, Speech, TriangleAlert} from 'lucide-react'
+import {Bell, BellOff, Box, Captions, ChevronLeft, Maximize2, Minimize2, Music, Pause, Play, RotateCcw, RotateCw, Speech, TriangleAlert, Type as TextIcon, Wind} from 'lucide-react'
 import type {Practice} from '../data/practices.ts'
 import {usePracticeSession} from '../audio/usePracticeSession.ts'
 import {formatTime} from '../audio/timeline.ts'
@@ -7,14 +7,15 @@ import {deviceVoiceAvailable} from '../audio/engine.ts'
 import {FractalWaves} from '../components/svg.tsx'
 import {STROKE} from '../components/ui.tsx'
 import {PracticeScene, hasHoloScene} from '../scenes/PracticeScene.tsx'
+import {ScenicVideo} from '../scenes/ScenicVideo.tsx'
 import {HEAD_CREDIT} from '../holo/holo.ts'
 import {usePreference} from '../lib/storage.ts'
 import {useClinic} from '../lib/clinic.tsx'
 import {track} from '../lib/analytics.ts'
 import {useFullscreen} from '../lib/device.ts'
 
-type Prefs = {guideTone: boolean; deviceVoice: boolean; captions: boolean; view: '3d' | 'ondas'}
-const DEFAULT_PREFS: Prefs = {guideTone: true, deviceVoice: false, captions: true, view: '3d'}
+type Prefs = {guideTone: boolean; deviceVoice: boolean; captions: boolean; music: boolean; view: '3d' | 'ondas'}
+const DEFAULT_PREFS: Prefs = {guideTone: true, deviceVoice: false, captions: true, music: true, view: '3d'}
 
 /**
  * Player escuro imersivo (tela cheia): o corpo de vidro com os feixes de luz da prática sobre as
@@ -27,7 +28,20 @@ export default function Player({practice, onClose}: {practice: Practice; onClose
   const [minutes, setMinutes] = usePreference<number>(`player.minutos.${practice.id}`, practice.configuravel?.padrao ?? practice.minutos)
   const [warned, setWarned] = useState(!practice.aviso)
   const fullscreen = useFullscreen()
-  const session = usePracticeSession(practice, practice.configuravel ? minutes : undefined, stage, {guideTone: prefs.guideTone, deviceVoice: prefs.deviceVoice})
+  // Prática com música opcional (Pausa em Silêncio): começa sempre sem música; o botão liga, baixinho.
+  const optionalMusic = practice.musica === 'opcional'
+  const [extraMusic, setExtraMusic] = useState(false)
+  const musicOn = optionalMusic ? extraMusic : (prefs.music ?? true)
+  const toggleMusic = () => { if (optionalMusic) setExtraMusic(!extraMusic); else set({music: !musicOn}) }
+  const video = practice.cena === 'represa'
+  // Ajustes da prática em vídeo: desligar a voz da narração e esconder o texto (fica só a paisagem).
+  const extras = Boolean(practice.ajustesVideo)
+  const [voiceOn, setVoiceOn] = usePreference<boolean>(`player.voz.${practice.id}`, true)
+  const [textOn, setTextOn] = usePreference<boolean>(`player.texto.${practice.id}`, true)
+  const narration = extras ? voiceOn : true
+  const showText = extras ? textOn : true
+  const [kick, setKick] = useState(0)
+  const session = usePracticeSession(practice, practice.configuravel ? minutes : undefined, stage, {guideTone: prefs.guideTone, deviceVoice: prefs.deviceVoice, music: musicOn, narration})
   const {state, elapsed, total, playing, finished, hasMp3} = session
   const holo = hasHoloScene(practice.cena) && prefs.view === '3d'
   const fresh = elapsed < 0.2 && !playing && !finished
@@ -59,6 +73,7 @@ export default function Player({practice, onClose}: {practice: Practice; onClose
 
   const toggle = () => {
     if (playing) { session.pause(); return }
+    setKick(k => k + 1)
     if (fresh) track(clinic.slug, 'play', `${base}/alivio/${practice.id}`)
     session.play()
   }
@@ -70,12 +85,13 @@ export default function Player({practice, onClose}: {practice: Practice; onClose
   return (
     <div
       ref={stage}
-      className="immersive fade-in fixed inset-0 z-50 flex flex-col overflow-y-auto"
+      className={`immersive fade-in fixed inset-0 z-50 flex flex-col overflow-y-auto ${video ? 'immersive--video' : ''}`}
       role="dialog"
       aria-modal="true"
       aria-label={`${practice.titulo}, ${practice.tipo}`}
       data-phase="natural"
     >
+      {video && <ScenicVideo src="/video/represa.mp4" poster="/video/represa.jpg" kick={kick} />}
       <div className="mx-auto flex min-h-full w-full max-w-[440px] flex-col">
         {/* Topo */}
         <header className="safe-top flex h-14 shrink-0 items-center border-b border-white/10 px-2">
@@ -96,7 +112,16 @@ export default function Player({practice, onClose}: {practice: Practice; onClose
           ) : <span className="w-11" />}
         </header>
 
-        {/* Palco: ondas fractais atrás, corpo de vidro com feixes de luz à frente */}
+        {/* Palco da represa: o vídeo aparece; só um anel leve respira junto com o sopro */}
+        {video ? (
+          <div className="relative flex min-h-[240px] flex-1 flex-col items-center justify-center">
+            <div className={`breath-ring ${playing || elapsed > 0 ? 'is-on' : ''}`} />
+            <p className={`pointer-events-none absolute inset-x-0 bottom-1 text-center text-[0.78rem] tracking-[0.22em] text-white/80 uppercase transition-opacity duration-500 ${showText ? '' : 'opacity-0'}`} aria-live="polite">
+              {finished ? 'Concluído' : fresh ? 'Toque para começar' : paced ? state.label : state.seg.titulo}
+            </p>
+          </div>
+        ) : (
+        /* Palco: ondas fractais atrás, corpo de vidro com feixes de luz à frente */
         <div className="relative flex shrink-0 items-center justify-center pt-3">
           <div className="pointer-events-none absolute inset-x-0 top-1/2 mx-auto aspect-square w-[min(96vw,400px)] -translate-y-1/2">
             <FractalWaves behind={holo} />
@@ -111,17 +136,18 @@ export default function Player({practice, onClose}: {practice: Practice; onClose
             </p>
           </div>
         </div>
+        )}
 
         {/* Título */}
-        <div className="mt-3 shrink-0 px-6 text-center">
+        <div className={`mt-3 shrink-0 px-6 text-center transition-opacity duration-500 ${showText ? '' : 'pointer-events-none opacity-0'}`} aria-hidden={!showText}>
           <h2 className="font-serif text-[1.9rem] leading-[1.12] font-normal text-balance text-white">{practice.titulo}</h2>
-          <p className="mt-0.5 text-[0.86rem] text-[color-mix(in_srgb,var(--fx-lilac)_75%,#fff)]">{practice.tipo} • {durationLabel}</p>
+          <p className={`mt-0.5 text-[0.86rem] ${video ? 'text-white/75' : 'text-[color-mix(in_srgb,var(--fx-lilac)_75%,#fff)]'}`}>{practice.tipo} • {durationLabel}</p>
         </div>
 
         {/* Legenda da etapa */}
         <div className="mt-3 min-h-[3.6rem] shrink-0 px-8 text-center">
-          {prefs.captions && !fresh && state.seg.fala && (
-            <p key={state.segIndex} className="fade-in text-[0.86rem] leading-relaxed text-white/60">{state.seg.fala}</p>
+          {prefs.captions && showText && !fresh && state.seg.fala && (
+            <p key={state.segIndex} className={`fade-in text-[0.86rem] leading-relaxed ${video ? 'text-white/85' : 'text-white/60'}`}>{state.seg.fala}</p>
           )}
           {fresh && practice.configuravel && (
             <div className="flex items-center justify-center gap-2" role="radiogroup" aria-label="Duração">
@@ -180,13 +206,27 @@ export default function Player({practice, onClose}: {practice: Practice; onClose
 
         {/* Ajustes discretos */}
         <div className="mt-3 flex shrink-0 items-center justify-center gap-2">
-          <Toggle on={prefs.guideTone} onClick={() => set({guideTone: !prefs.guideTone})} label={prefs.guideTone ? 'Som guia ligado' : 'Som guia desligado'}>
-            {prefs.guideTone ? <Bell className="size-4" strokeWidth={STROKE} /> : <BellOff className="size-4" strokeWidth={STROKE} />}
+          <Toggle on={prefs.guideTone} onClick={() => set({guideTone: !prefs.guideTone})} label={video ? (prefs.guideTone ? 'Sopro guia ligado' : 'Sopro guia desligado') : prefs.guideTone ? 'Som guia ligado' : 'Som guia desligado'}>
+            {video ? <Wind className="size-4" strokeWidth={STROKE} /> : prefs.guideTone ? <Bell className="size-4" strokeWidth={STROKE} /> : <BellOff className="size-4" strokeWidth={STROKE} />}
           </Toggle>
-          <Toggle on={prefs.captions} onClick={() => set({captions: !prefs.captions})} label={prefs.captions ? 'Legendas ligadas' : 'Legendas desligadas'}>
-            <Captions className="size-4" strokeWidth={STROKE} />
+          <Toggle on={musicOn} onClick={toggleMusic} label={musicOn ? `Música: ${session.musicTrack.title} (ligada)` : optionalMusic ? 'Ligar música de fundo, baixa' : 'Música de fundo desligada'}>
+            <Music className="size-4" strokeWidth={STROKE} />
           </Toggle>
-          {hasMp3 === false && deviceVoiceAvailable() && (
+          {extras ? (
+            <>
+              <Toggle on={voiceOn} onClick={() => setVoiceOn(!voiceOn)} label={voiceOn ? 'Voz da narração ligada' : 'Voz da narração desligada'}>
+                <Speech className="size-4" strokeWidth={STROKE} />
+              </Toggle>
+              <Toggle on={textOn} onClick={() => setTextOn(!textOn)} label={textOn ? 'Texto na tela ligado' : 'Texto na tela desligado'}>
+                <TextIcon className="size-4" strokeWidth={STROKE} />
+              </Toggle>
+            </>
+          ) : (
+            <Toggle on={prefs.captions} onClick={() => set({captions: !prefs.captions})} label={prefs.captions ? 'Legendas ligadas' : 'Legendas desligadas'}>
+              <Captions className="size-4" strokeWidth={STROKE} />
+            </Toggle>
+          )}
+          {!extras && hasMp3 === false && deviceVoiceAvailable() && (
             <Toggle on={prefs.deviceVoice} onClick={() => set({deviceVoice: !prefs.deviceVoice})} label={prefs.deviceVoice ? 'Voz do aparelho ligada' : 'Voz do aparelho desligada'}>
               <Speech className="size-4" strokeWidth={STROKE} />
             </Toggle>
@@ -198,11 +238,11 @@ export default function Player({practice, onClose}: {practice: Practice; onClose
           )}
         </div>
 
-        <div className="flex-1" />
+        {!video && <div className="flex-1" />}
 
         <footer className="safe-bottom shrink-0 px-6 pt-3 pb-2 text-center">
-          <p className="text-[0.8rem] text-white/55">{practice.nota}</p>
-          <p className="mt-2 text-[0.64rem] leading-relaxed text-white/30">
+          {showText && <p className={`text-[0.8rem] ${video ? 'text-white/70' : 'text-white/55'}`}>{practice.nota}</p>}
+          <p className={`mt-2 text-[0.64rem] leading-relaxed ${video ? 'text-white/50' : 'text-white/30'}`}>
             Apoio ao tratamento: não substitui avaliação clínica presencial.
             {holo && <><br />{HEAD_CREDIT}</>}
           </p>

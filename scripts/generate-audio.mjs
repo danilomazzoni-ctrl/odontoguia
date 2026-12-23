@@ -19,8 +19,8 @@
  *   npm run audio:generate                       # todas as práticas (pula as que não mudaram)
  *   npm run audio:generate -- soltar-mandibula   # só uma (ou várias, separadas por espaço)
  *   npm run audio:generate -- --dry-run          # mostra o plano, sem chamar a API
- *   npm run audio:generate -- --provider=gemini --voice=Achernar
- *   npm run audio:generate -- --voice=pt-BR-AntonioNeural --force
+ *   npm run audio:generate -- --provider=gemini --voice=Achernar   # voz definitiva planejada (TTS Gemini)
+ *   npm run audio:generate -- --voice=pt-BR-YaraNeural --force     # voz padrão temporária (Azure, calma/serena/lenta)
  *
  * Variáveis (.env): AZURE_SPEECH_KEY, AZURE_SPEECH_REGION (padrão brazilsouth),
  *                   GEMINI_API_KEY ou GEMINI_API_KEYS (separadas por vírgula), FFMPEG_PATH.
@@ -44,9 +44,11 @@ const GAP = 0.3
 const LEAD_IN = 0.6
 const FIRST_LEAD_IN = 1.0
 
-/** Vozes pt-BR do Azure (a primeira é a padrão; o estilo calm só existe na Francisca). */
-const AZURE_VOICES = ['pt-BR-FranciscaNeural', 'pt-BR-AntonioNeural', 'pt-BR-ThalitaMultilingualNeural']
+/** Vozes pt-BR do Azure (a primeira é a padrão temporária; no futuro a voz será Achernar no Gemini TTS). */
+const AZURE_VOICES = ['pt-BR-YaraNeural', 'pt-BR-FranciscaNeural', 'pt-BR-AntonioNeural', 'pt-BR-ThalitaMultilingualNeural']
 const AZURE_STYLES = {'pt-BR-FranciscaNeural': 'calm'}
+/** Versão dos ajustes de prosódia do Azure (entra no cache para invalidar clipes antigos). */
+const AZURE_PROSODY_VERSION = 'yara-serena-v1'
 const GEMINI_DEFAULT_VOICE = 'Achernar'
 /** Práticas lidas mais devagar e mais baixo. */
 const NIGHT = new Set(['antes-de-dormir'])
@@ -105,8 +107,8 @@ function printHelp() {
   --dry-run            Mostra o plano de cada arquivo (falas, deixas, sobreposições) sem chamar a API
   --provider=azure|gemini
                        Padrão: Azure se AZURE_SPEECH_KEY existir, senão Gemini
-  --voice=NOME         Azure: ${AZURE_VOICES.join(', ')}
-                       Gemini: ${GEMINI_DEFAULT_VOICE} (padrão) ou outra voz pré-pronta
+  --voice=NOME         Azure: ${AZURE_VOICES.join(', ')} (padrão temporário: pt-BR-YaraNeural)
+                       Gemini: ${GEMINI_DEFAULT_VOICE} (voz definitiva futura) ou outra voz pré-pronta
   --force              Regenera mesmo se o roteiro não mudou
   --bitrate=64k        Taxa do MP3 (voz mono)
   --delay=MS           Intervalo entre chamadas à API
@@ -306,13 +308,29 @@ const azureSpeech = text => text
   .replace(/\b([Nn])ote\b/g, '$1óte')
 
 function azureRate(item) {
-  if (item.kind === 'cue') return '-6%'
-  return item.night ? '-14%' : '-8%'
+  if (item.kind === 'cue') return '-10%'
+  return item.night ? '-18%' : '-14%'
+}
+
+function azurePitch(item, voice) {
+  if (voice === 'pt-BR-YaraNeural') return item.night ? '-3%' : '-2%'
+  return ''
+}
+
+function azureBody(item) {
+  let text = azureSpeech(escapeXml(item.text))
+  if (item.kind === 'fala') {
+    const pauseMs = item.night ? 450 : 350
+    text = text.replace(/([.!?])\s+/g, `$1 <break time="${pauseMs}ms"/> `)
+  }
+  return text
 }
 
 async function synthesizeAzure(item, {apiKey, region, voice}) {
   const style = AZURE_STYLES[voice]
-  const body = `<prosody rate="${azureRate(item)}">${azureSpeech(escapeXml(item.text))}</prosody>`
+  const pitch = azurePitch(item, voice)
+  const pitchAttr = pitch ? ` pitch="${pitch}"` : ''
+  const body = `<prosody rate="${azureRate(item)}"${pitchAttr}>${azureBody(item)}</prosody>`
   const inner = style ? `<mstts:express-as style="${style}">${body}</mstts:express-as>` : body
   const ssml = `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xmlns:mstts="https://www.w3.org/2001/mstts" xml:lang="pt-BR"><voice name="${escapeXml(voice)}">${inner}</voice></speak>`
   const res = await fetchWithRetry(`https://${region}.tts.speech.microsoft.com/cognitiveservices/v1`, {
@@ -462,8 +480,9 @@ async function main() {
   const voice = opts.voice || (provider === 'gemini' ? GEMINI_DEFAULT_VOICE : AZURE_VOICES[0])
   const region = process.env.AZURE_SPEECH_REGION || 'brazilsouth'
 
-  // Clipes já gerados ficam em cache (por provedor + voz + texto): refazer um arquivo não paga de novo.
-  const clipId = item => hash(JSON.stringify([provider, voice, opts.model, item.kind, item.night, item.text]))
+  // Clipes já gerados ficam em cache (por provedor + voz + prosódia + texto): refazer um arquivo não paga de novo.
+  const prosodyTag = provider === 'azure' ? AZURE_PROSODY_VERSION : opts.model
+  const clipId = item => hash(JSON.stringify([provider, voice, prosodyTag, item.kind, item.night, item.text]))
   const clipPath = item => path.join(cacheRoot, `${clipId(item)}.wav`)
   const clipDurations = new Map()
   const durationOf = item => {
@@ -506,7 +525,7 @@ async function main() {
   try { done = JSON.parse(await fs.readFile(jobsFile, 'utf8')) } catch { /* primeira vez */ }
 
   const keyState = {index: 0}
-  const delay = opts.delay >= 0 ? opts.delay : provider === 'gemini' ? 21000 : 400
+  const delay = opts.delay >= 0 ? opts.delay : provider === 'gemini' ? 21000 : 3200
   let calls = 0
   const clips = new Map()
 
@@ -532,7 +551,7 @@ async function main() {
 
   for (const job of jobs) {
     // A assinatura muda quando roteiro, tempos, voz ou provedor mudam.
-    const signature = hash(JSON.stringify([provider, voice, opts.model, opts.bitrate, job.total, job.items.map(it => [it.at, it.kind, it.text])]))
+    const signature = hash(JSON.stringify([provider, voice, prosodyTag, opts.bitrate, job.total, job.items.map(it => [it.at, it.kind, it.text])]))
     if (!opts.force && done[job.file] === signature && existsSync(job.out)) {
       console.log(`= ${job.file} (sem mudanças)`)
       continue

@@ -1,7 +1,9 @@
 import {useCallback, useEffect, useMemo, useRef, useState, type RefObject} from 'react'
 import {audioFileFor, CUES, segmentsFor, type Practice} from '../data/practices.ts'
 import {buildTimeline, type TimelineState} from './timeline.ts'
-import {audioExists, bell, bowl, breathTone, deviceSpeaking, keepAwake, speakDevice, stopDeviceVoice, unlockAudio, vibrate, voice} from './engine.ts'
+import {audioExists, bell, bowl, breathAir, breathTone, deviceSpeaking, keepAwake, speakDevice, stopDeviceVoice, unlockAudio, vibrate, voice} from './engine.ts'
+import {pauseAmbient, preloadAmbient, startAmbient, stopAmbient} from './ambient.ts'
+import {drawMusicTrack, pauseBackgroundMusic, setMusicBedFade, startBackgroundMusic, stopBackgroundMusic, unlockMusic, type MusicTrack} from './music.ts'
 
 /**
  * Sessão de uma prática (reaproveita a lógica da sessão imersiva do Fractal, enxugada):
@@ -14,7 +16,10 @@ import {audioExists, bell, bowl, breathTone, deviceSpeaking, keepAwake, speakDev
  *   data-attributes: as cenas de luz e as ondas fractais leem dali, sem re-render do React.
  */
 
-export type SessionOptions = {guideTone: boolean; deviceVoice: boolean}
+export type SessionOptions = {guideTone: boolean; deviceVoice: boolean; music: boolean; narration?: boolean}
+
+/** Nível do som ambiente (o arquivo está em -28,6 LUFS; a voz, em -19,6). */
+const AMBIENT_LEVEL = 0.8
 
 export function usePracticeSession(practice: Practice, minutes: number | undefined, stage: RefObject<HTMLElement | null>, opts: SessionOptions) {
   const segments = useMemo(() => segmentsFor(practice, minutes), [practice, minutes])
@@ -25,16 +30,30 @@ export function usePracticeSession(practice: Practice, minutes: number | undefin
   const [finished, setFinished] = useState(false)
   const [elapsed, setElapsed] = useState(0)
   const [state, setState] = useState<TimelineState>(() => timeline.at(0))
+  const [musicTrack, setMusicTrack] = useState<MusicTrack>(() => drawMusicTrack())
 
   const clock = useRef({base: 0, startedAt: 0, running: false})
   const last = useRef({phaseKey: '', seg: -1, ui: 0})
   const optsRef = useRef(opts)
   optsRef.current = opts
+  const trackRef = useRef(musicTrack)
+  trackRef.current = musicTrack
+  const prevMusic = useRef(opts.music)
   const mp3 = useRef(false)
   const urlRef = useRef(audioUrl)
   urlRef.current = audioUrl
   /** O <audio> compartilhado está com o MP3 desta prática? */
   const ownsVoice = () => mp3.current && Boolean(voice.src) && voice.src.endsWith(urlRef.current)
+
+  // Som ambiente: baixa cedo para entrar junto com o primeiro toque.
+  useEffect(() => { if (practice.ambiente) preloadAmbient(practice.ambiente) }, [practice.ambiente])
+
+  // Voz da narração ligada/desligada (só nesta sessão: o <audio> é compartilhado).
+  useEffect(() => {
+    if (typeof Audio === 'undefined') return
+    voice.muted = opts.narration === false
+    if (opts.narration === false) stopDeviceVoice()
+  }, [opts.narration])
 
   useEffect(() => {
     let alive = true
@@ -82,15 +101,15 @@ export function usePracticeSession(practice: Practice, minutes: number | undefin
   const onPhase = useCallback((st: TimelineState, prevSeg: number) => {
     const o = optsRef.current
     const newSeg = st.segIndex !== prevSeg
-    if (newSeg && prevSeg >= 0) {
-      // Fim do silêncio: a tigela marca a volta.
-      if (timeline.segments[prevSeg]?.silencio && practice.cena === 'silencio') bowl()
-    }
+    // Pausa na represa: a tigela marca a volta.
+    if (newSeg && prevSeg >= 0 && practice.cena === 'represa' && st.seg.id === 'voltar') bowl(0.2)
     if ((st.phase === 'inhale' || st.phase === 'exhale' || st.phase === 'hold') && o.guideTone) {
-      breathTone(st.phase, st.phaseSeconds, {hum: st.mark === 'zumbido'})
+      // Na represa, quem guia é um sopro leve; nas demais, o tom que sobe e desce.
+      if (practice.cena === 'represa') breathAir(st.phase, st.phaseSeconds)
+      else breathTone(st.phase, st.phaseSeconds, {hum: st.mark === 'zumbido'})
     }
     if (st.phase === 'inhale' || st.phase === 'exhale') vibrate(st.phase === 'inhale' ? 18 : [12, 60, 12])
-    if (!mp3.current && o.deviceVoice) {
+    if (!mp3.current && o.deviceVoice && o.narration !== false) {
       if (newSeg && st.seg.fala) { stopDeviceVoice(); speakDevice(st.seg.fala) }
       else if (st.cue && !deviceSpeaking()) speakDevice(CUES[st.cue], 0.9)
     }
@@ -99,6 +118,8 @@ export function usePracticeSession(practice: Practice, minutes: number | undefin
   const finish = useCallback(() => {
     clock.current = {base: timeline.total, startedAt: 0, running: false}
     if (ownsVoice()) voice.pause()
+    pauseBackgroundMusic(2.2)
+    pauseAmbient(3)
     stopDeviceVoice()
     void keepAwake(false)
     bell(0.2)
@@ -114,6 +135,10 @@ export function usePracticeSession(practice: Practice, minutes: number | undefin
       const t = now()
       const st = timeline.at(t)
       paint(st, !playing)
+      if (playing && practice.id === 'antes-de-dormir') {
+        const left = timeline.total - t
+        setMusicBedFade(left <= 30 ? Math.max(0, left / 30) : 1)
+      }
       if (st.phaseKey !== last.current.phaseKey) {
         const prevSeg = last.current.seg
         last.current.phaseKey = st.phaseKey
@@ -127,7 +152,7 @@ export function usePracticeSession(practice: Practice, minutes: number | undefin
     }
     frame = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(frame)
-  }, [playing, timeline, now, paint, onPhase, finish])
+  }, [playing, timeline, practice.id, now, paint, onPhase, finish])
 
   // Narração terminou antes do previsto (MP3 um pouco mais curto): encerra junto.
   useEffect(() => {
@@ -136,13 +161,47 @@ export function usePracticeSession(practice: Practice, minutes: number | undefin
     return () => voice.removeEventListener('ended', ended)
   }, [finish])
 
+  // Liga/desliga a música de fundo durante a sessão.
+  useEffect(() => {
+    const changed = prevMusic.current !== opts.music
+    prevMusic.current = opts.music
+    if (!playing || !changed) return
+    if (opts.music) {
+      startBackgroundMusic(trackRef.current.src, practice.id)
+      if (practice.id === 'antes-de-dormir') {
+        const left = timeline.total - now()
+        setMusicBedFade(left <= 30 ? Math.max(0, left / 30) : 1)
+      }
+    } else {
+      pauseBackgroundMusic(0.35)
+    }
+  }, [opts.music, playing, practice.id, timeline.total, now])
+
   /** Precisa ser chamado dentro do toque (iOS). */
   const play = useCallback(() => {
     const fromStart = finished || now() <= 0.05
-    if (finished) { clock.current = {base: 0, startedAt: 0, running: false}; setFinished(false); last.current.phaseKey = '' }
+    let activeTrack = trackRef.current
+    if (finished) {
+      activeTrack = drawMusicTrack()
+      setMusicTrack(activeTrack)
+      trackRef.current = activeTrack
+      clock.current = {base: 0, startedAt: 0, running: false}
+      setFinished(false)
+      last.current.phaseKey = ''
+    }
     unlockAudio(!mp3.current)
+    const target = fromStart ? 0 : now()
+    if (optsRef.current.music) {
+      startBackgroundMusic(activeTrack.src, practice.id)
+      if (practice.id === 'antes-de-dormir') {
+        const left = timeline.total - target
+        setMusicBedFade(left <= 30 ? Math.max(0, left / 30) : 1)
+      }
+    } else {
+      unlockMusic()
+    }
+    if (practice.ambiente) void startAmbient(practice.ambiente, AMBIENT_LEVEL)
     if (mp3.current) {
-      const target = fromStart ? 0 : now()
       if (!voice.src.endsWith(audioUrl)) {
         voice.src = audioUrl
         voice.addEventListener('loadedmetadata', () => { voice.currentTime = target }, {once: true})
@@ -155,11 +214,13 @@ export function usePracticeSession(practice: Practice, minutes: number | undefin
     if (fromStart) { bell(0.16); last.current.seg = -1; last.current.phaseKey = '' }
     void keepAwake(true)
     setPlaying(true)
-  }, [audioUrl, finished, now])
+  }, [audioUrl, finished, now, practice.id, practice.ambiente, timeline.total])
 
   const pause = useCallback(() => {
     clock.current = {base: now(), startedAt: 0, running: false}
     if (ownsVoice()) voice.pause()
+    pauseBackgroundMusic(0.25)
+    pauseAmbient(0.6)
     stopDeviceVoice()
     void keepAwake(false)
     setPlaying(false)
@@ -168,17 +229,24 @@ export function usePracticeSession(practice: Practice, minutes: number | undefin
   const seek = useCallback((to: number) => {
     const t = Math.min(timeline.total - 0.5, Math.max(0, to))
     if (ownsVoice()) voice.currentTime = t
+    if (practice.id === 'antes-de-dormir') {
+      const left = timeline.total - t
+      setMusicBedFade(left <= 30 ? Math.max(0, left / 30) : 1)
+    }
     clock.current = {base: t, startedAt: performance.now(), running: clock.current.running}
     stopDeviceVoice()
     setFinished(false)
     setElapsed(t)
-  }, [timeline.total])
+  }, [timeline.total, practice.id])
 
   const skip = useCallback((delta: number) => seek(now() + delta), [seek, now])
 
   // Sai da prática: para tudo.
   useEffect(() => () => {
     voice.pause()
+    voice.muted = false
+    stopBackgroundMusic(true)
+    stopAmbient(true)
     stopDeviceVoice()
     void keepAwake(false)
   }, [])
@@ -199,5 +267,5 @@ export function usePracticeSession(practice: Practice, minutes: number | undefin
     }
   }, [practice.titulo, play, pause, skip])
 
-  return {timeline, state, elapsed, total: timeline.total, playing, finished, hasMp3, play, pause, seek, skip}
+  return {timeline, state, elapsed, total: timeline.total, playing, finished, hasMp3, musicTrack, play, pause, seek, skip}
 }

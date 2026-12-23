@@ -44,6 +44,12 @@ export function audioContext(): Ctx | null {
   return ctx
 }
 
+/** Saída comum (antes do limitador), usada pela música de fundo. */
+export function masterNode(): GainNode | null {
+  audioContext()
+  return master
+}
+
 /** WAV mudo de 0,05 s, para destravar o <audio> no iOS sem baixar nada. */
 const SILENT_WAV = (() => {
   const rate = 8000, samples = 400
@@ -69,6 +75,15 @@ if (typeof Audio !== 'undefined') {
 }
 let voiceUnlocked = false
 
+/** Destrava um elemento <audio> compartilhado dentro do primeiro toque do usuário (iOS). */
+export function primeAudioElement(el: HTMLAudioElement) {
+  if (typeof Audio === 'undefined' || el.src) return
+  const prevVolume = el.volume
+  el.src = SILENT_WAV
+  el.volume = 0
+  el.play().then(() => { el.pause(); el.volume = prevVolume }).catch(() => { el.volume = prevVolume })
+}
+
 /**
  * Chame dentro do toque do usuário (onClick do Play). No iOS, só o que começa dentro do
  * gesto ganha permissão de tocar depois; por isso o contexto e o <audio> são destravados aqui.
@@ -84,10 +99,7 @@ export function unlockAudio(primeVoice = true) {
   }
   if (primeVoice && !voiceUnlocked && typeof Audio !== 'undefined' && !voice.src) {
     voiceUnlocked = true
-    const prevVolume = voice.volume
-    voice.src = SILENT_WAV
-    voice.volume = 0
-    voice.play().then(() => { voice.pause(); voice.volume = prevVolume }).catch(() => { voice.volume = prevVolume })
+    primeAudioElement(voice)
   }
 }
 
@@ -203,6 +215,80 @@ function pickVoice() {
   const pt = voices.filter(v => v.lang?.toLowerCase().startsWith('pt'))
   ptVoice = pt.find(v => /br/i.test(v.lang) && /(francisca|thalita|luciana|natural|neural|google)/i.test(v.name)) ?? pt.find(v => /br/i.test(v.lang)) ?? pt[0] ?? null
   return ptVoice
+}
+
+/** Ruído rosado de 2 s (em loop), base do som de sopro. Gerado uma vez por contexto. */
+let airBuffer: AudioBuffer | null = null
+function airNoise(c: Ctx): AudioBuffer {
+  if (airBuffer && airBuffer.sampleRate === c.sampleRate) return airBuffer
+  const len = Math.floor(c.sampleRate * 2)
+  const buf = c.createBuffer(1, len, c.sampleRate)
+  const d = buf.getChannelData(0)
+  // Filtro de Paul Kellet: ruído rosado, mais macio que o branco (soa como ar, não como chiado).
+  let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0
+  for (let i = 0; i < len; i++) {
+    const w = Math.random() * 2 - 1
+    b0 = 0.99886 * b0 + w * 0.0555179; b1 = 0.99332 * b1 + w * 0.0750759
+    b2 = 0.969 * b2 + w * 0.153852; b3 = 0.8665 * b3 + w * 0.3104856
+    b4 = 0.55 * b4 + w * 0.5329522; b5 = -0.7616 * b5 - w * 0.016898
+    d[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.11
+    b6 = w * 0.115926
+  }
+  // Emenda do loop sem clique: as pontas se cruzam em 50 ms.
+  const x = Math.floor(c.sampleRate * 0.05)
+  for (let i = 0; i < x; i++) {
+    const k = i / x
+    d[len - x + i] = d[len - x + i] * (1 - k) + d[i] * k
+  }
+  airBuffer = buf
+  return buf
+}
+
+/**
+ * Sopro leve que guia a respiração (Pausa em Silêncio): ao inspirar, o ar sobe e clareia;
+ * ao soltar, desce mais grave e se apaga devagar. Sempre baixo, por baixo da voz.
+ */
+export function breathAir(phase: 'inhale' | 'hold' | 'exhale', seconds: number, opts: {level?: number} = {}) {
+  const c = audioContext()
+  if (!c || !master || muted || seconds <= 0 || phase === 'hold') return
+  const inhale = phase === 'inhale'
+  const level = (opts.level ?? 0.16) * (inhale ? 0.8 : 1)
+  const t0 = c.currentTime + 0.02
+  const t1 = t0 + seconds
+
+  const src = c.createBufferSource()
+  src.buffer = airNoise(c)
+  src.loop = true
+  src.loopStart = 0
+  src.loopEnd = src.buffer.duration
+
+  const band = c.createBiquadFilter()
+  band.type = 'bandpass'
+  band.Q.value = inhale ? 0.9 : 0.7
+  band.frequency.setValueAtTime(inhale ? 520 : 980, t0)
+  band.frequency.exponentialRampToValueAtTime(inhale ? 1250 : 360, t1)
+
+  const soft = c.createBiquadFilter()
+  soft.type = 'lowpass'
+  soft.frequency.value = inhale ? 2600 : 1800
+
+  const g = c.createGain()
+  g.gain.setValueAtTime(0.0001, t0)
+  if (inhale) {
+    // Entra crescendo e some pouco antes da virada.
+    g.gain.exponentialRampToValueAtTime(level, t0 + seconds * 0.7)
+    g.gain.exponentialRampToValueAtTime(0.0001, t1 - 0.05)
+  } else {
+    // Sai com corpo e se apaga devagar até o fim da expiração.
+    g.gain.exponentialRampToValueAtTime(level, t0 + Math.min(0.8, seconds * 0.18))
+    g.gain.exponentialRampToValueAtTime(level * 0.35, t0 + seconds * 0.7)
+    g.gain.exponentialRampToValueAtTime(0.0001, t1 - 0.05)
+  }
+
+  src.connect(band).connect(soft).connect(g).connect(master)
+  src.start(t0, Math.random() * 1.5)
+  src.stop(t1 + 0.05)
+  src.onended = () => { src.disconnect(); band.disconnect(); soft.disconnect(); g.disconnect() }
 }
 
 export const deviceVoiceAvailable = () => typeof speechSynthesis !== 'undefined'

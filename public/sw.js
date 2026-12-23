@@ -5,7 +5,7 @@
  * - Áudios e modelo 3D: cache com atualização em segundo plano (podem ser regenerados).
  * Nada de dados do paciente passa por aqui.
  */
-const VERSION = 'portal-v2'
+const VERSION = 'portal-v3'
 const SHELL = ['/', '/manifest.webmanifest', '/icons/favicon.svg']
 
 self.addEventListener('install', event => {

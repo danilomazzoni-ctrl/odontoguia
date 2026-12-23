@@ -9,7 +9,7 @@
  * que o player usa, para voz e animação andarem juntas.
  */
 
-export type SceneId = 'mandibula' | 'ritmo' | 'zumbido' | 'sono' | 'silencio' | 'alternada'
+export type SceneId = 'mandibula' | 'ritmo' | 'zumbido' | 'sono' | 'alternada' | 'represa'
 
 export type Focus =
   | 'rosto' | 'labios' | 'dentes' | 'lingua' | 'masseter' | 'temporas' | 'ombros'
@@ -56,6 +56,12 @@ export type Practice = {
   complementar?: boolean
   /** Aviso mostrado antes de começar. */
   aviso?: string
+  /** 'opcional': começa sem música de fundo; só toca (baixa) se a pessoa ligar no botão. */
+  musica?: 'opcional'
+  /** Som ambiente em loop durante a prática (ex.: o marulho da represa). */
+  ambiente?: string
+  /** Mostra os botões de desligar a voz e de esconder o texto na tela. */
+  ajustesVideo?: boolean
   /** Duração ajustável em minutos. */
   configuravel?: {min: number; max: number; padrao: number}
   /** Nota fixa na base do player. */
@@ -252,32 +258,73 @@ export const antesDeDormir = withScript({
   ],
 })
 
-/** A pausa em silêncio tem duração ajustável: os segmentos saem desta função. */
+/** Respiração da pausa: sem pressa, saída mais longa que a entrada, guiada pelo som de sopro. */
+const PAUSA: Rhythm = {inspira: 4, expira: 6}
+
+/**
+ * A pausa em silêncio tem duração ajustável (2 a 5 min): os segmentos saem desta função.
+ * Voz calma do começo ao fim sobre o vídeo da represa; entre as falas, só o sopro guia o ar.
+ * O trecho ritmado sempre soma um múltiplo de 10 s (um ciclo de 4 + 6), para terminar ao fim de
+ * uma expiração.
+ */
 export function pausaSegmentos(minutos: number): Segment[] {
-  const total = Math.round(Math.min(5, Math.max(2, minutos)) * 60)
+  const m = Math.round(Math.min(5, Math.max(2, minutos)))
+  const total = m * 60
+  const respire = (id: string, segundos: number): Segment[] =>
+    segundos > 0 ? [{id, titulo: 'Respire', foco: 'rosto', segundos, ritmo: PAUSA, fala: ''}] : []
+
+  const chegar: Segment = {id: 'chegar', titulo: 'Chegar', foco: 'rosto', segundos: 15,
+    fala: 'Encontre uma posição confortável. Deixe os olhos pousarem na água ou, se preferir, feche-os.'}
+  const postura: Segment = {id: 'postura', titulo: 'Postura', foco: 'rosto', segundos: 20, ritmo: PAUSA,
+    fala: 'Lábios juntos, dentes afastados, língua leve. Os ombros descem um pouco.'}
+  const sopro: Segment = {id: 'sopro', titulo: 'O sopro', foco: 'nariz', segundos: 20, ritmo: PAUSA,
+    fala: 'Siga o som do sopro: o ar entra pelo nariz quando ele sobe e sai devagar quando ele desce.'}
+  const mandibula: Segment = {id: 'mandibula', titulo: 'Mandíbula', foco: 'masseter', segundos: 20, ritmo: PAUSA,
+    fala: 'A cada saída de ar, a mandíbula fica um pouco mais pesada. Nada precisa ser feito.'}
+  const agua: Segment = {id: 'agua', titulo: 'A água', foco: 'corpo', segundos: 20, ritmo: PAUSA,
+    fala: 'Como a água da represa, a respiração vai e volta, no seu tempo, sem pressa.'}
+  const distrair: Segment = {id: 'distrair', titulo: 'Voltar ao sopro', foco: 'rosto', segundos: 20, ritmo: PAUSA,
+    fala: 'Se a mente se distrair, tudo bem. Volte ao som do sopro e ao movimento da água.'}
+  const rosto: Segment = {id: 'rosto', titulo: 'Rosto macio', foco: 'temporas', segundos: 20, ritmo: PAUSA,
+    fala: 'Note o rosto mais macio: a testa, as têmporas e o espaço entre os dentes.'}
+  const voltar: Segment = {id: 'voltar', titulo: 'Voltar', foco: 'rosto', segundos: 15,
+    fala: 'Deixe a respiração voltar ao seu ritmo. Mexa os dedos e, quando quiser, siga o seu dia.'}
+
+  const meio = [mandibula, ...(m >= 3 ? [agua] : []), ...(m >= 4 ? [distrair] : []), rosto]
+  const fixo = [chegar, postura, sopro, ...meio, voltar].reduce((s, x) => s + x.segundos, 0)
+  const livre = Math.max(0, total - fixo)
+  const a = Math.round(livre / 30) * 10
+  const b = Math.min(livre - a, Math.round(livre / 30) * 10)
+  const c = livre - a - b
+
   return [
-    {id: 'postura', titulo: 'Postura', foco: 'rosto', segundos: 20,
-      fala: 'Coluna alta, ombros soltos. Lábios juntos, dentes afastados, língua leve. Agora, apenas fique. O sino marca o fim.'},
-    {id: 'silencio', titulo: 'Silêncio', foco: 'rosto', segundos: total - 32, silencio: true, fala: ''},
-    {id: 'voltar', titulo: 'Voltar', foco: 'rosto', segundos: 12,
-      fala: 'Volte devagar. Mexa os dedos e, quando quiser, abra os olhos.'},
+    chegar, postura, sopro,
+    ...respire('respire-1', a),
+    ...meio.slice(0, -1),
+    ...respire('respire-2', b),
+    meio[meio.length - 1],
+    ...respire('respire-3', c),
+    voltar,
   ]
 }
 
 export const pausaSilencio = withScript({
   id: 'pausa-silencio',
   titulo: 'Pausa em Silêncio',
-  tipo: 'Timer minimalista',
-  resumo: 'Timer minimalista com deixa postural',
+  tipo: 'Pausa guiada · represa',
+  resumo: 'Água em movimento, voz calma e um sopro que guia o ar',
   minutos: 3,
   icone: 'timer',
-  cena: 'silencio',
+  cena: 'represa',
+  musica: 'opcional',
+  ambiente: '/audio/ambiente/represa.mp3',
+  ajustesVideo: true,
   configuravel: {min: 2, max: 5, padrao: 3},
   nota: 'Lábios juntos • Dentes afastados',
   origemFractal: {
     tecnica: 'Zazen (silêncio guiado pelo timer)',
     referencia: 'Fractal-Apk · src/content/practices.ts#samurai-zen',
-    adaptacao: 'Só a deixa postural no começo, silêncio e um sino suave no fim; duração de 2 a 5 minutos.',
+    adaptacao: 'Vídeo da represa em loop com o som da água, narração calma (que pode ser desligada) do começo ao fim e um sopro leve guiando 4 s de entrada e 6 s de saída do ar; sem música, a não ser que a pessoa ligue; duração de 2 a 5 minutos.',
   },
   segmentos: pausaSegmentos(3),
 })
