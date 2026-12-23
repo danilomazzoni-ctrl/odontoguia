@@ -1,5 +1,5 @@
 import {useEffect, useRef, useState} from 'react'
-import {Bell, BellOff, Box, Captions, ChevronLeft, Pause, Play, RotateCcw, RotateCw, Speech, TriangleAlert} from 'lucide-react'
+import {Bell, BellOff, Box, Captions, ChevronLeft, Maximize2, Minimize2, Pause, Play, RotateCcw, RotateCw, Speech, TriangleAlert} from 'lucide-react'
 import type {Practice} from '../data/practices.ts'
 import {usePracticeSession} from '../audio/usePracticeSession.ts'
 import {formatTime} from '../audio/timeline.ts'
@@ -11,6 +11,7 @@ import {HEAD_CREDIT} from '../holo/holo.ts'
 import {usePreference} from '../lib/storage.ts'
 import {useClinic} from '../lib/clinic.tsx'
 import {track} from '../lib/analytics.ts'
+import {useFullscreen} from '../lib/device.ts'
 
 type Prefs = {guideTone: boolean; deviceVoice: boolean; captions: boolean; view: '3d' | 'ondas'}
 const DEFAULT_PREFS: Prefs = {guideTone: true, deviceVoice: false, captions: true, view: '3d'}
@@ -25,6 +26,7 @@ export default function Player({practice, onClose}: {practice: Practice; onClose
   const [prefs, setPrefs] = usePreference<Prefs>('player.prefs', DEFAULT_PREFS)
   const [minutes, setMinutes] = usePreference<number>(`player.minutos.${practice.id}`, practice.configuravel?.padrao ?? practice.minutos)
   const [warned, setWarned] = useState(!practice.aviso)
+  const fullscreen = useFullscreen()
   const session = usePracticeSession(practice, practice.configuravel ? minutes : undefined, stage, {guideTone: prefs.guideTone, deviceVoice: prefs.deviceVoice})
   const {state, elapsed, total, playing, finished, hasMp3} = session
   const holo = hasHoloScene(practice.cena) && prefs.view === '3d'
@@ -187,6 +189,11 @@ export default function Player({practice, onClose}: {practice: Practice; onClose
           {hasMp3 === false && deviceVoiceAvailable() && (
             <Toggle on={prefs.deviceVoice} onClick={() => set({deviceVoice: !prefs.deviceVoice})} label={prefs.deviceVoice ? 'Voz do aparelho ligada' : 'Voz do aparelho desligada'}>
               <Speech className="size-4" strokeWidth={STROKE} />
+            </Toggle>
+          )}
+          {fullscreen.supported && (
+            <Toggle on={fullscreen.active} onClick={() => void fullscreen.toggle()} label={fullscreen.active ? 'Sair da tela cheia' : 'Tela cheia'}>
+              {fullscreen.active ? <Minimize2 className="size-4" strokeWidth={STROKE} /> : <Maximize2 className="size-4" strokeWidth={STROKE} />}
             </Toggle>
           )}
         </div>

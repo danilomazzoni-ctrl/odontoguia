@@ -1,7 +1,10 @@
 import {StrictMode} from 'react'
 import {createRoot} from 'react-dom/client'
 import App from './App.tsx'
+import {initInstallCapture} from './lib/device.ts'
 import './index.css'
+
+initInstallCapture()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

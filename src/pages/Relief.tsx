@@ -1,16 +1,18 @@
 import {lazy, Suspense, useCallback, useRef} from 'react'
 import {useNavigate, useSearchParams} from 'react-router'
 import {useClinic} from '../lib/clinic.tsx'
-import {findPractice, practices} from '../data/practices.ts'
+import {clinicPractices} from '../data/clinics.ts'
+import {findPractice} from '../data/practices.ts'
 import {PracticeGlyph} from '../components/icons.tsx'
 import {Disclaimer, Header} from '../components/ui.tsx'
 
 const Player = lazy(() => import('./Player.tsx'))
 
 export default function Relief() {
-  const {base} = useClinic()
+  const {clinic, base} = useClinic()
   const [params, setParams] = useSearchParams()
   const navigate = useNavigate()
+  const allowed = clinicPractices(clinic)
   const current = findPractice(params.get('play'))
 
   // Aberto por um toque aqui: o player é uma entrada no histórico (o voltar do celular fecha).
@@ -34,8 +36,8 @@ export default function Relief() {
     setParams(p, {replace: true})
   }, [params, setParams, navigate])
 
-  const main = practices.filter(p => !p.complementar)
-  const extra = practices.filter(p => p.complementar)
+  const main = allowed.filter(p => !p.complementar)
+  const extra = allowed.filter(p => p.complementar)
 
   return (
     <main className="flex flex-1 flex-col">

@@ -3,6 +3,8 @@
  * (odontoguia.app/<slug>). Para cadastrar uma clínica nova, copie um bloco, troque os dados
  * e o tema. Nada aqui identifica pacientes: são só dados públicos da clínica.
  */
+import type {ProcedureId} from './postOp.ts'
+import {practices, type Practice} from './practices.ts'
 
 export type ClinicTheme = {
   bg: string
@@ -23,6 +25,42 @@ export type ClinicTheme = {
   playerBg: string
 }
 
+export type ClinicMember = {
+  id: string
+  nome: string
+  nomeCurto: string
+  cro: string
+  foto: string
+  destaques: string[]
+  bio: string
+  /** Senha individual para acesso ao painel /:slug/clinica. */
+  senha?: string
+}
+
+export type ClinicTreatment = {
+  id: string
+  titulo: string
+  resumo: string
+  descricao: string
+}
+
+export type ClinicPhoto = {
+  src: string
+  legenda: string
+}
+
+export type ClinicModuleKey = 'posOp' | 'alivio' | 'higiene' | 'primeiraConsulta'
+
+export type ClinicAreas = {
+  posOp?: boolean
+  alivio?: boolean
+  higiene?: boolean
+  primeiraConsulta?: boolean
+  procedimentos?: ProcedureId[]
+  praticas?: string[]
+  guiasHigiene?: string[]
+}
+
 export type Clinic = {
   slug: string
   /** Outros endereços que levam à mesma clínica (ex.: /dr-alencar). */
@@ -33,17 +71,32 @@ export type Clinic = {
   iniciaisMonograma: string
   /** Logo opcional (SVG/PNG em /public ou URL). Quando existe, substitui o dente. */
   logoUrl?: string
-  /** Marca sem logo próprio: o dente do portal (padrão) ou o monograma com as iniciais. */
-  marca?: 'dente' | 'monograma'
+  /** Marca sem logo próprio: o dente do portal (padrão), monograma ou o ícone da Odonto Coriolano. */
+  marca?: 'dente' | 'monograma' | 'coriolano'
+  /** Tipografia do nome da clínica no cabeçalho. */
+  brandFont?: 'serif' | 'rounded'
+  /** Indica a matriz/vitrine completa do OdontoGuia (exibida na raiz /). */
+  isMatriz?: boolean
+  /** Clínica de demonstração (permite exibir dica de senha no painel interno). */
+  isDemo?: boolean
+  /** Senha de acesso ao painel /:slug/clinica (gate de recepção). */
+  senha?: string
+  /** Linha curta de responsável/CRO quando não há lista de equipe. */
+  croResumo?: string
   /** Somente dígitos, com DDI e DDD (ex.: 5511999990000). */
   whatsapp: string
   /** Link da agenda online. Vazio: o botão abre o WhatsApp pedindo um horário. */
   linkAgenda: string
   linkGoogleAvaliacao: string
   endereco: string
+  horarios?: string[]
   orientacoesChegada: string
   /** Título da tela inicial (padrão: "Cuidado Diário"). */
   headline?: string
+  equipe?: ClinicMember[]
+  tratamentos?: ClinicTreatment[]
+  fotos?: ClinicPhoto[]
+  areas?: ClinicAreas
   theme?: Partial<ClinicTheme>
 }
 
@@ -65,13 +118,20 @@ export const DEFAULT_THEME: ClinicTheme = {
   playerBg: '#141B2E',
 }
 
+const ALL_PROCEDURES: ProcedureId[] = ['extracao', 'implante', 'canal', 'gengiva']
+const DEFAULT_HYGIENE_IDS = ['timer', 'escovacao', 'fio-dental', 'placa', 'alinhadores', 'protese']
+
 export const clinics: Record<string, Clinic> = {
   'instituto-alencar': {
     slug: 'instituto-alencar',
-    aliases: ['dr-alencar', 'alencar'],
+    aliases: ['dr-alencar', 'alencar', 'matriz'],
     nome: 'Instituto Alencar',
     subtitulo: 'Reabilitação',
     iniciaisMonograma: 'IA',
+    croResumo: 'Dr. Ricardo Alencar · CRO 48210',
+    isMatriz: true,
+    isDemo: true,
+    senha: '1234',
     whatsapp: '5511900000001',
     linkAgenda: '',
     linkGoogleAvaliacao: 'https://www.google.com/maps/search/?api=1&query=Instituto+Alencar+Reabilita%C3%A7%C3%A3o',
@@ -79,18 +139,154 @@ export const clinics: Record<string, Clinic> = {
     orientacoesChegada: 'Estacionamento no local. Chegue 10 minutos antes para o cadastro na recepção.',
     headline: 'Cuidado Diário',
   },
+  'odonto-coriolano': {
+    slug: 'odonto-coriolano',
+    aliases: ['coriolano'],
+    nome: 'Odonto Coriolano',
+    subtitulo: 'Vila Romana · São Paulo',
+    iniciaisMonograma: 'OC',
+    marca: 'coriolano',
+    brandFont: 'rounded',
+    senha: '(removida)',
+    whatsapp: '5511916919400',
+    linkAgenda: '',
+    linkGoogleAvaliacao: 'https://www.google.com/maps/search/?api=1&query=Odonto+Coriolano+Vila+Romana+S%C3%A3o+Paulo',
+    endereco: 'R. Coriolano, 287 - Vila Romana, São Paulo',
+    horarios: ['Seg à Sex · 9:00 - 19:00*', 'Sáb · 10:00 - 14:00'],
+    orientacoesChegada: 'R. Coriolano, 287 – Vila Romana. Chegue 10 minutos antes da consulta.',
+    headline: 'Cuidado Diário',
+    equipe: [
+      {
+        id: 'ana-paula',
+        nome: 'Dra. Ana Paula Vilela Giometti',
+        nomeCurto: 'Dra. Ana Paula',
+        cro: '63119',
+        senha: '(removida)',
+        foto: '/clinics/odonto-coriolano/dra-ana-paula.jpg',
+        destaques: ['Odontopediatria USP', 'Implantes', 'Odontologia Hospitalar', 'Laserterapia', 'Óxido Nitroso'],
+        bio: 'Formada pela Universidade de Marília em 1993, com Pós-Graduação em Odontopediatria pela USP e Curso de Dentística Estética Adesiva pela USP. Realiza capacitação profissional com ciclos periódicos de 3 anos pela ABO do Paraná para clínicas de bebês, câncer bucal, atendimento a gestantes e outros pacientes de risco. Especialista em Implantes e Odontologia Hospitalar pela Faculdade Santa Marcelina, Pós-Graduação em Pacientes Oncológicos pelo Einstein, habilitação em Laserterapia e em sedação medicamentosa com óxido nitroso na odontologia pela Associação Paulista de Implantodontia e Ortodontia. Utiliza protocolo do IPEN/USP.',
+      },
+      {
+        id: 'maria-amalia',
+        nome: 'Dra. Maria Amália de Toledo Mazzoni',
+        nomeCurto: 'Dra. Maria Amália',
+        cro: '53929',
+        senha: '(removida)',
+        foto: '/clinics/odonto-coriolano/dra-maria-amalia.jpg',
+        destaques: ['Ortodontia', 'Ortopedia Funcional', 'Periodontia', 'Microcirurgia', 'Laserterapia'],
+        bio: 'Formada pela Universidade de Marília em 1994, com Pós-Graduação em Ortodontia e Ortopedia Funcional dos Maxilares. Aperfeiçoamento em Periodontia e aprimoramento em Microcirurgia e Cirurgia Plástica Experimental pela UNESP de Botucatu. Especialista em Ortodontia com habilitação em Laserterapia. Utiliza protocolo do IPEN/USP.',
+      },
+      {
+        id: 'juliana',
+        nome: 'Dra. Juliana Loiola Bydlowssk',
+        nomeCurto: 'Dra. Juliana',
+        cro: '77754',
+        senha: '(removida)',
+        foto: '/clinics/odonto-coriolano/dra-juliana.jpg',
+        destaques: ['Endodontia', 'Pacientes Especiais USP', 'TEA', 'Saúde Pública'],
+        bio: 'Formada pela Pontifícia Universidade Católica de Campinas em 2000. Especialista em Endodontia pelo Hospital Geral do Exército – São Paulo (2007). Especialista em Pacientes com Necessidades Especiais pela Fundecto USP São Paulo (2022) e imersão em tratamento do Espectro Autista (TEA) na odontologia (2022). Especialista em Saúde Pública com ênfase em Saúde da Família pela Universidade Anhembi Morumbi (2023). Cirurgiã-dentista do CEO-AMA Anhanguera desde março de 2023 e curso de Cardiologia Básica e Pneumologia Básica para Cirurgiões-Dentistas no InCor/HC-USP (2023).',
+      },
+    ],
+    tratamentos: [
+      {
+        id: 'aparelho-alinhadores',
+        titulo: 'Aparelho Dental e Alinhadores',
+        resumo: 'Alinhadores invisíveis, cerâmica e autoligados',
+        descricao: 'Oferecemos alinhadores invisíveis removíveis, aparelhos estéticos de cerâmica discretos e aparelhos autoligados que garantem mais conforto e rapidez no tratamento.',
+      },
+      {
+        id: 'clareamento',
+        titulo: 'Clareamento Dental',
+        resumo: 'Laser, caseiro ou misto',
+        descricao: 'O clareamento dental é o tratamento ideal para quem deseja melhorar sua estética. Em nossa clínica oferecemos o tratamento a laser, o caseiro e o misto.',
+      },
+      {
+        id: 'endodontia',
+        titulo: 'Endodontia',
+        resumo: 'Tratamento de canal e tecidos periapicais',
+        descricao: 'Especialidade da odontologia responsável pelo estudo da polpa dentária, de todo o sistema de canais radiculares e dos tecidos periapicais, bem como das doenças que os afligem.',
+      },
+      {
+        id: 'facetas',
+        titulo: 'Facetas Laminadas',
+        resumo: 'Estética e função mastigatória',
+        descricao: 'A utilização das facetas é uma alternativa de tratamento tanto no restabelecimento da estética dental quanto como recurso reabilitador da função mastigatória.',
+      },
+      {
+        id: 'implante',
+        titulo: 'Implante Dental',
+        resumo: 'Reabilitação mastigatória e estética',
+        descricao: 'Além de devolver a função mastigatória e a estética, o implante dentário representa uma mudança de vida para o paciente, que pode ter de volta o prazer de mastigar e a satisfação de sorrir.',
+      },
+      {
+        id: 'ortopedia-funcional',
+        titulo: 'Ortopedia Funcional dos Maxilares',
+        resumo: 'Crescimento e desenvolvimento dos arcos',
+        descricao: 'A OFM é a especialidade que diagnostica, previne, controla e trata os problemas de crescimento e desenvolvimento que afetam os arcos dentários e suas bases.',
+      },
+      {
+        id: 'odontopediatria',
+        titulo: 'Odontopediatria',
+        resumo: 'Saúde bucal desde a gestação',
+        descricao: 'A odontopediatria é o ramo da odontologia que cuida da saúde bucal das crianças. As mães devem procurar esses profissionais ainda durante a gravidez.',
+      },
+      {
+        id: 'protese',
+        titulo: 'Prótese Dental',
+        resumo: 'Reposição e estabilidade do sorriso',
+        descricao: 'A reposição dos dentes faltantes é fundamental para a estabilidade de todos os dentes. É importante uma avaliação e um adequado planejamento para estabelecer uma solução para cada caso.',
+      },
+    ],
+    fotos: [
+      {src: '/clinics/odonto-coriolano/fachada.jpg', legenda: 'Fachada na R. Coriolano, 287'},
+      {src: '/clinics/odonto-coriolano/entrada.jpg', legenda: 'Entrada da clínica'},
+      {src: '/clinics/odonto-coriolano/recepcao.jpg', legenda: 'Recepção ampla e iluminada'},
+      {src: '/clinics/odonto-coriolano/interior.jpg', legenda: 'Atendimento na recepção'},
+      {src: '/clinics/odonto-coriolano/espera.jpg', legenda: 'Espaço de espera'},
+      {src: '/clinics/odonto-coriolano/consultorio.jpg', legenda: 'Consultório moderno'},
+      {src: '/clinics/odonto-coriolano/atendimento.jpg', legenda: 'Cuidado humanizado'},
+    ],
+    // Azul-Ardósia do logo + Bronze quente do site.
+    theme: {
+      bg: '#F6F7FA',
+      surface: '#FFFFFF',
+      border: '#E2E6EF',
+      primary: '#46567F',
+      onPrimary: '#FFFFFF',
+      accent: '#8B5628',
+      accentStrong: '#6F4019',
+      accentSoft: '#F3ECE5',
+      text: '#1F293D',
+      muted: '#5D667A',
+      alertBg: '#F9F3EC',
+      alertBorder: '#DFC7AF',
+      alertText: '#5F3B1A',
+      playerBg: '#1C253B',
+    },
+  },
   'dra-clara-mendes': {
     slug: 'dra-clara-mendes',
     aliases: ['dra-clara'],
     nome: 'Dra. Clara Mendes',
     subtitulo: 'DTM & Estética',
     iniciaisMonograma: 'CM',
+    croResumo: 'Dra. Clara Mendes · CRO 91204',
+    isDemo: true,
+    senha: '1234',
     whatsapp: '5511900000002',
     linkAgenda: '',
     linkGoogleAvaliacao: 'https://www.google.com/maps/search/?api=1&query=Dra+Clara+Mendes+DTM',
     endereco: 'Rua Oscar Freire, 380 · sala 12 · São Paulo',
     orientacoesChegada: 'Há manobrista na porta. Se vier de metrô, a estação Oscar Freire fica a 4 minutos a pé.',
     headline: 'Seu Cuidado',
+    areas: {
+      posOp: true,
+      alivio: true,
+      higiene: true,
+      primeiraConsulta: true,
+      procedimentos: ['extracao', 'gengiva'],
+      guiasHigiene: ['timer', 'escovacao', 'fio-dental', 'placa', 'alinhadores'],
+    },
     // Verde Floresta + Ouro.
     theme: {
       bg: '#F7F5EF',
@@ -112,12 +308,23 @@ export const clinics: Record<string, Clinic> = {
     nome: 'Clínica Nobre',
     subtitulo: 'Implantes',
     iniciaisMonograma: 'CN',
+    croResumo: 'Dr. Henrique Nobre · CRO 67412',
+    isDemo: true,
+    senha: '1234',
     whatsapp: '5511900000003',
     linkAgenda: '',
     linkGoogleAvaliacao: 'https://www.google.com/maps/search/?api=1&query=Cl%C3%ADnica+Nobre+Implantes',
     endereco: 'Al. Santos, 2100 · 6º andar · São Paulo',
     orientacoesChegada: 'Entrada pela recepção do edifício; informe o nome da clínica na portaria.',
     headline: 'Seu Cuidado',
+    areas: {
+      posOp: true,
+      alivio: true,
+      higiene: true,
+      primeiraConsulta: true,
+      procedimentos: ['implante', 'extracao', 'gengiva'],
+      guiasHigiene: ['timer', 'escovacao', 'fio-dental', 'protese'],
+    },
     // Azul-marinho + Bronze claro.
     theme: {
       primary: '#1B2A41',
@@ -143,3 +350,51 @@ export function themeOf(clinic: Clinic): ClinicTheme {
 
 /** "Instituto Alencar · Reabilitação" */
 export const clinicLine = (clinic: Clinic) => `${clinic.nome} · ${clinic.subtitulo}`
+
+/* ── Helpers de áreas contratadas e identidade ──────────────────────── */
+
+export function clinicHasModule(clinic: Clinic, mod: ClinicModuleKey): boolean {
+  const val = clinic.areas?.[mod]
+  return val === undefined ? true : val
+}
+
+export function clinicProcedures(clinic: Clinic): ProcedureId[] {
+  const list = clinic.areas?.procedimentos
+  if (!list || list.length === 0) return ALL_PROCEDURES
+  return ALL_PROCEDURES.filter(id => list.includes(id))
+}
+
+export function clinicPractices(clinic: Clinic): Practice[] {
+  const list = clinic.areas?.praticas
+  if (!list || list.length === 0) return practices
+  const filtered = practices.filter(p => list.includes(p.id))
+  return filtered.length > 0 ? filtered : practices
+}
+
+export function clinicHygieneIds(clinic: Clinic): string[] {
+  const list = clinic.areas?.guiasHigiene
+  if (!list || list.length === 0) return DEFAULT_HYGIENE_IDS
+  return list
+}
+
+export function clinicHasAbout(clinic: Clinic): boolean {
+  return Boolean(clinic.equipe?.length || clinic.tratamentos?.length || clinic.fotos?.length)
+}
+
+export function findClinicMember(clinic: Clinic, memberId?: string): ClinicMember | undefined {
+  if (!memberId || !clinic.equipe?.length) return undefined
+  return clinic.equipe.find(m => m.id === memberId)
+}
+
+export function clinicCroLine(clinic: Clinic, memberId?: string): string {
+  const member = findClinicMember(clinic, memberId)
+  if (member) return `${member.nome} · CRO ${member.cro}`
+  if (clinic.equipe?.length) {
+    return clinic.equipe.map(m => `${m.nomeCurto} · CRO ${m.cro}`).join('  |  ')
+  }
+  return clinic.croResumo ?? ''
+}
+
+export function mapsUrl(endereco: string): string {
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(endereco)}`
+}

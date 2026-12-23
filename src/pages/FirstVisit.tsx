@@ -1,10 +1,10 @@
 import {Link} from 'react-router'
-import {MapPin, Play} from 'lucide-react'
+import {Clock, ExternalLink, MapPin, Play} from 'lucide-react'
 import {useClinic} from '../lib/clinic.tsx'
 import {useChecklist} from '../lib/storage.ts'
 import {MESSAGES, whatsappUrl} from '../lib/links.ts'
 import {track} from '../lib/analytics.ts'
-import {clinicLine} from '../data/clinics.ts'
+import {clinicHasAbout, clinicLine, mapsUrl} from '../data/clinics.ts'
 import {ClinicMark} from '../components/svg.tsx'
 import {buttonClass, CheckItem, Header, STROKE, WhatsGlyph} from '../components/ui.tsx'
 
@@ -18,7 +18,8 @@ const LEVAR = [
 export default function FirstVisit() {
   const {clinic, base} = useClinic()
   const {isChecked, toggle} = useChecklist(`primeira.${clinic.slug}`)
-  const maps = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(clinic.endereco)}`
+  const maps = mapsUrl(clinic.endereco)
+  const hasAbout = clinicHasAbout(clinic)
   return (
     <main className="flex flex-1 flex-col">
       <Header title="" back={base} />
@@ -59,7 +60,33 @@ export default function FirstVisit() {
             {clinic.endereco}
           </a>
           <p className="mt-1.5 pl-6 text-[0.8rem] leading-snug text-muted">{clinic.orientacoesChegada}</p>
+          {clinic.horarios && clinic.horarios.length > 0 && (
+            <div className="mt-3 flex items-start gap-2 border-t border-line/70 pt-3">
+              <Clock className="mt-0.5 size-4 shrink-0 text-accent" strokeWidth={STROKE} />
+              <ul className="space-y-0.5 text-[0.8rem] text-ink tabular">
+                {clinic.horarios.map(h => <li key={h}>{h}</li>)}
+              </ul>
+            </div>
+          )}
+          <a
+            href={maps}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`${buttonClass.outline} mt-3 min-h-10 w-full text-[0.82rem]`}
+          >
+            <ExternalLink className="size-4 text-accent-strong" strokeWidth={STROKE} />
+            Abrir no Google Maps
+          </a>
         </section>
+
+        {hasAbout && (
+          <Link
+            to={`${base}/sobre`}
+            className="rounded-2xl border border-line bg-surface px-4 py-3 text-center text-[0.84rem] font-medium text-accent-strong hover:border-accent"
+          >
+            Conhecer nossa equipe e tratamentos
+          </Link>
+        )}
       </div>
 
       <div className="flex-1" />
@@ -69,7 +96,7 @@ export default function FirstVisit() {
           target="_blank"
           rel="noopener noreferrer"
           onClick={() => track(clinic.slug, 'whatsapp', `${base}/primeira-consulta`)}
-          className={`${buttonClass.primary} w-full`}
+          className={`${buttonClass.whatsapp} w-full`}
         >
           <WhatsGlyph className="size-[18px]" />
           WhatsApp da Recepção

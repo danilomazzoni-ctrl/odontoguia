@@ -51,8 +51,8 @@ self.addEventListener('fetch', event => {
     return
   }
 
-  // Áudios e modelo 3D têm nome fixo e podem ser regenerados: usa o cache e atualiza por trás.
-  if (/^\/(audio|models)\//.test(url.pathname)) {
+  // Áudios, modelo 3D e fotos da clínica têm nome fixo e podem ser atualizados: usa o cache e atualiza por trás.
+  if (/^\/(audio|models|clinics)\//.test(url.pathname)) {
     event.respondWith(
       caches.match(req).then(hit => {
         const fresh = fetch(req).then(save)

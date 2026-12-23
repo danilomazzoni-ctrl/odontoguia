@@ -39,10 +39,14 @@ export function Header({title, back, close, right, serif = true}: {title: string
 
 /* ── Card de navegação da Home ──────────────────────────────────────── */
 
-export type Tone = 'green' | 'lilac' | 'aqua'
+export type Tone = 'green' | 'lilac' | 'aqua' | 'accent'
 
 export function NavCard({to, icon: Icon, title, description, tone = 'green', className = ''}: {to: string; icon: LucideIcon | ((p: {className?: string}) => ReactNode); title: string; description: string; tone?: Tone; className?: string}) {
-  const vars = {'--tone': `var(--tone-${tone})`, '--tone-soft': `var(--tone-${tone}-soft)`} as React.CSSProperties
+  const vars = (
+    tone === 'accent'
+      ? {'--tone': 'var(--accent-strong)', '--tone-soft': 'var(--accent-soft)'}
+      : {'--tone': `var(--tone-${tone})`, '--tone-soft': `var(--tone-${tone}-soft)`}
+  ) as React.CSSProperties
   return (
     <Link
       to={to}
@@ -191,6 +195,7 @@ const base = 'inline-flex min-h-12 items-center justify-center gap-2 rounded-xl 
 
 export const buttonClass = {
   primary: `${base} bg-primary text-on-primary hover:opacity-95`,
+  whatsapp: `${base} bg-[#1FA855] text-white hover:bg-[#1A944B] shadow-[0_10px_24px_-16px_rgba(31,168,85,0.65)]`,
   outline: `${base} border border-accent/60 bg-surface text-ink hover:border-accent`,
   ghost: `${base} text-ink hover:bg-accent-soft/60`,
 }

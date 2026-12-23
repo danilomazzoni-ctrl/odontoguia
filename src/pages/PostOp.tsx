@@ -5,13 +5,16 @@ import {useClinic} from '../lib/clinic.tsx'
 import {useChecklist} from '../lib/storage.ts'
 import {agendaUrl, MESSAGES, whatsappUrl} from '../lib/links.ts'
 import {track} from '../lib/analytics.ts'
-import {parsePhase, parseProcedure, PHASES, PROCEDURE_ORDER, procedures, type PhaseId, type ProcedureId} from '../data/postOp.ts'
+import {parsePhase, parseProcedure, PHASES, procedures, type PhaseId, type ProcedureId} from '../data/postOp.ts'
+import {clinicProcedures} from '../data/clinics.ts'
 import {buttonClass, CheckItem, Chips, Disclaimer, Header, Segmented, STROKE, WhatsGlyph} from '../components/ui.tsx'
 
 export default function PostOp() {
   const {clinic, base} = useClinic()
   const [params, setParams] = useSearchParams()
-  const proc: ProcedureId = parseProcedure(params.get('proc')) ?? 'extracao'
+  const allowedProcs = useMemo(() => clinicProcedures(clinic), [clinic])
+  const parsedProc = parseProcedure(params.get('proc'))
+  const proc: ProcedureId = (parsedProc && allowedProcs.includes(parsedProc) ? parsedProc : allowedProcs[0]) ?? 'extracao'
   const fase: PhaseId = parsePhase(params.get('fase')) ?? '24h'
   const procedure = procedures[proc]
   const phase = procedure.fases[fase]
@@ -45,7 +48,7 @@ export default function PostOp() {
         <Segmented
           label="Procedimento"
           size="sm"
-          options={PROCEDURE_ORDER.map(id => ({id, label: procedures[id].rotulo}))}
+          options={allowedProcs.map(id => ({id, label: procedures[id].rotulo}))}
           value={proc}
           onChange={id => select({proc: id})}
         />
@@ -105,7 +108,7 @@ export default function PostOp() {
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => track(clinic.slug, 'whatsapp', `${base}/pos-op`)}
-            className={`${buttonClass.primary} mt-4 w-full`}
+            className={`${buttonClass.whatsapp} mt-4 w-full`}
           >
             <WhatsGlyph className="size-[18px]" />
             Falar com a Clínica no WhatsApp

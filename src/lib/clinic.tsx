@@ -42,12 +42,17 @@ export function applyTheme(theme: ClinicTheme) {
  * a página da clínica, com o nome e as cores dela.
  */
 function applyManifest(clinic: Clinic, theme: ClinicTheme) {
+  document.title = `${clinic.nome} · Portal do Paciente`
+  document
+    .querySelector('meta[name="apple-mobile-web-app-title"]')
+    ?.setAttribute('content', clinic.nome)
+
   const link = document.querySelector<HTMLLinkElement>('link[rel="manifest"]')
   if (!link) return
   const origin = location.origin
   const manifest = {
     name: `Portal do Paciente · ${clinic.nome}`,
-    short_name: clinic.nome.length > 14 ? 'Portal' : clinic.nome,
+    short_name: clinic.nome.length > 16 ? clinic.nome.slice(0, 16).trim() : clinic.nome,
     description: `Orientações e cuidados de ${clinic.nome}.`,
     lang: 'pt-BR',
     start_url: `${origin}/${clinic.slug}`,

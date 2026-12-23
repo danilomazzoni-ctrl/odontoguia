@@ -9,6 +9,7 @@ const Relief = lazy(() => import('./pages/Relief.tsx'))
 const Hygiene = lazy(() => import('./pages/Hygiene.tsx'))
 const FirstVisit = lazy(() => import('./pages/FirstVisit.tsx'))
 const ClinicPanel = lazy(() => import('./pages/ClinicPanel.tsx'))
+const ClinicAbout = lazy(() => import('./pages/ClinicAbout.tsx'))
 
 /** Resolve a clínica pelo slug (ou a padrão em /) e aplica o tema dela. */
 function ClinicLayout() {
@@ -65,6 +66,7 @@ export default function App() {
           <Route path="alivio" element={<Relief />} />
           <Route path="higiene" element={<Hygiene />} />
           <Route path="primeira-consulta" element={<FirstVisit />} />
+          <Route path="sobre" element={<ClinicAbout />} />
           <Route path="clinica" element={<ClinicPanel />} />
           <Route path="*" element={<NotFound />} />
         </Route>

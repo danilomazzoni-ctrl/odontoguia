@@ -71,12 +71,103 @@ export function ToothMark({size = 44, className = ''}: {size?: number; className
   )
 }
 
+/** Marca da Odonto Coriolano: círculo branco com o dente estilizado em azul-ardósia. */
+function CoriolanoToothGlyph({size}: {size: number}) {
+  return (
+    <svg viewBox="0 0 64 64" width={size} height={size} aria-hidden="true">
+      <path
+        d="M32 22.8c-4.7 0-8.1-2.8-12.5-2.8-5.4 0-8.9 4.5-8.9 11.4 0 5.6 1.9 9.7 3.8 14.3 1.8 4.4 2.7 11.2 5.8 11.2 2.9 0 3.7-5.9 5.5-10.2 1.2-2.9 3.2-4.6 6.3-4.6s5.1 1.7 6.3 4.6c1.8 4.3 2.6 10.2 5.5 10.2 3.1 0 4-6.8 5.8-11.2 1.9-4.6 3.8-8.7 3.8-14.3 0-6.9-3.5-11.4-8.9-11.4-4.4 0-7.8 2.8-12.5 2.8Z"
+        fill="none"
+        stroke="var(--primary)"
+        strokeWidth="3.2"
+        strokeLinejoin="round"
+        strokeLinecap="round"
+      />
+      <path
+        d="M17.2 23.6c3.8-2.3 7.6-.8 12.1 1.1 3.7 1.6 7.9 1.6 13.8-1.4"
+        fill="none"
+        stroke="var(--primary)"
+        strokeWidth="2.1"
+        strokeLinecap="round"
+        opacity="0.88"
+      />
+      <path
+        d="M16.2 30.8c0 5 1.3 8.8 2.9 12.8 1.2 3 1.9 6.6 2.8 8.3"
+        fill="none"
+        stroke="var(--primary)"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        opacity="0.4"
+      />
+      <path
+        d="M47.8 30.8c0 5-1.3 8.8-2.9 12.8-1.2 3-1.9 6.6-2.8 8.3"
+        fill="none"
+        stroke="var(--primary)"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        opacity="0.4"
+      />
+    </svg>
+  )
+}
+
+/** Logo estático da Odonto Coriolano (cabeçalhos e painel do dentista). */
+export function CoriolanoMark({size = 40, className = ''}: {size?: number; className?: string}) {
+  return (
+    <span
+      className={`inline-grid shrink-0 place-items-center rounded-full bg-white shadow-[0_2px_10px_-4px_rgba(31,41,61,0.28)] ring-1 ring-line ${className}`}
+      style={{width: size, height: size}}
+      role="img"
+      aria-label="Logo Odonto Coriolano"
+    >
+      <CoriolanoToothGlyph size={Math.round(size * 0.72)} />
+    </span>
+  )
+}
+
+/** Logo animado da Odonto Coriolano para a tela inicial do paciente. */
+export function CoriolanoHeroMark({size = 116}: {size?: number}) {
+  const id = useId().replace(/:/g, '')
+  const discSize = Math.round(size * 0.6)
+  return (
+    <div className="hero-mark relative grid place-items-center" style={{width: size, height: size}}>
+      <svg viewBox="0 0 120 120" className="absolute inset-0 h-full w-full" aria-hidden="true">
+        <defs>
+          <linearGradient id={`${id}-ring`} x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="var(--primary)" />
+            <stop offset="100%" stopColor="var(--accent)" />
+          </linearGradient>
+          <radialGradient id={`${id}-glow`} cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="var(--primary)" stopOpacity="0.16" />
+            <stop offset="65%" stopColor="var(--accent)" stopOpacity="0.12" />
+            <stop offset="100%" stopColor="var(--accent)" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        <circle cx="60" cy="60" r="46" fill={`url(#${id}-glow)`} className="hero-glow" />
+        <circle cx="60" cy="60" r="37" fill="none" stroke={`url(#${id}-ring)`} strokeWidth="1" className="hero-halo" />
+        <circle cx="60" cy="60" r="37" fill="none" stroke={`url(#${id}-ring)`} strokeWidth="1" className="hero-halo hero-halo-2" />
+        <circle cx="60" cy="60" r="39" fill="none" stroke="var(--primary)" strokeOpacity="0.28" strokeWidth="0.9" strokeDasharray="1.8 4.2" className="hero-orbit" />
+      </svg>
+      <span
+        className="coriolano-disc grid place-items-center rounded-full bg-white shadow-[0_14px_34px_-16px_rgba(70,86,127,0.45)] ring-1 ring-primary/12"
+        style={{width: discSize, height: discSize}}
+        role="img"
+        aria-label="Logo Odonto Coriolano"
+      >
+        <span className="coriolano-sheen" aria-hidden="true" />
+        <CoriolanoToothGlyph size={Math.round(discSize * 0.72)} />
+      </span>
+    </div>
+  )
+}
+
 /**
  * Logo animado do herói: o dente flutua devagar, dois halos se expandem como uma respiração
  * e o brilho pisca. Com movimento reduzido, fica parado.
  */
-export function HeroMark({size = 112, logoUrl}: {size?: number; logoUrl?: string}) {
+export function HeroMark({size = 112, logoUrl, marca = 'dente'}: {size?: number; logoUrl?: string; marca?: 'dente' | 'monograma' | 'coriolano'}) {
   const id = useId().replace(/:/g, '')
+  if (marca === 'coriolano' && !logoUrl) return <CoriolanoHeroMark size={size} />
   return (
     <div className="hero-mark relative grid place-items-center" style={{width: size, height: size}}>
       <svg viewBox="0 0 120 120" className="absolute inset-0 h-full w-full" aria-hidden="true">
@@ -109,9 +200,10 @@ export function HeroMark({size = 112, logoUrl}: {size?: number; logoUrl?: string
   )
 }
 
-/** Marca da clínica: logo próprio, se houver; senão o dente (ou o monograma, se a clínica preferir). */
-export function ClinicMark({initials, logoUrl, size = 44, marca = 'dente'}: {initials: string; logoUrl?: string; size?: number; marca?: 'dente' | 'monograma'}) {
+/** Marca da clínica: logo próprio, se houver; senão o dente, monograma ou ícone Coriolano. */
+export function ClinicMark({initials, logoUrl, size = 44, marca = 'dente'}: {initials: string; logoUrl?: string; size?: number; marca?: 'dente' | 'monograma' | 'coriolano'}) {
   if (logoUrl) return <img src={logoUrl} alt="" width={size} height={size} className="object-contain" style={{width: size, height: size}} />
+  if (marca === 'coriolano') return <CoriolanoMark size={size} />
   if (marca === 'monograma') return <Monogram initials={initials} size={size} />
   return <ToothMark size={size} />
 }

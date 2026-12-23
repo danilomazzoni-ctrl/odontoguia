@@ -19,12 +19,12 @@ export const QUADRANTS: {id: QuadrantId; nome: string; dica: string}[] = [
 export const FINISH_TIP = 'Pronto! Finalize escovando a língua de trás para a frente e use o fio dental.'
 
 export type GuideItem = {id: string; titulo: string; detalhe?: string}
-export type Guide = {id: string; titulo: string; icone: 'brush' | 'shield' | 'aligner' | 'smile'; itens: GuideItem[]}
+export type Guide = {id: string; titulo: string; icone: 'brush' | 'floss' | 'shield' | 'aligner' | 'smile'; itens: GuideItem[]}
 
 export const guides: Guide[] = [
   {
     id: 'escovacao',
-    titulo: 'Escovação, fio e língua',
+    titulo: 'Escovação e língua',
     icone: 'brush',
     itens: [
       {id: 'duas-min', titulo: 'Escovar por 2 minutos, 2 a 3 vezes ao dia', detalhe: 'Use o timer: 30 segundos em cada quadrante.'},
@@ -32,6 +32,18 @@ export const guides: Guide[] = [
       {id: 'fio', titulo: 'Fio dental uma vez por dia', detalhe: 'Em forma de "C" ao redor de cada dente, sem estalar na gengiva.'},
       {id: 'lingua', titulo: 'Limpar a língua de trás para a frente', detalhe: 'Com a escova ou um limpador próprio.'},
       {id: 'creme', titulo: 'Creme dental com flúor, quantidade de um grão de ervilha'},
+    ],
+  },
+  {
+    id: 'fio-dental',
+    titulo: 'Como usar o fio dental',
+    icone: 'floss',
+    itens: [
+      {id: 'comprimento', titulo: 'Separe cerca de 40 cm de fio', detalhe: 'Enrole a maior parte nos dedos médios, deixando alguns centímetros livres para trabalhar.'},
+      {id: 'deslize', titulo: 'Deslize devagar entre os dentes', detalhe: 'Faça movimentos suaves de vai e vem, sem estalar o fio contra a gengiva.'},
+      {id: 'formato-c', titulo: 'Abrace cada dente em formato de "C"', detalhe: 'Curve o fio na lateral de um dente, deslize até a linha da gengiva e repita no dente vizinho.'},
+      {id: 'trecho-limpo', titulo: 'Use um trecho limpo a cada espaço', detalhe: 'Vá enrolando o fio usado num dedo e soltando fio limpo do outro.'},
+      {id: 'frequencia', titulo: 'Ao menos uma vez por dia', detalhe: 'De preferência à noite, antes de dormir, para remover o que a escova não alcança.'},
     ],
   },
   {

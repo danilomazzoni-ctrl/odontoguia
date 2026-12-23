@@ -29,6 +29,17 @@ export function Aligner({className = '', strokeWidth = STROKE}: IconProps) {
   )
 }
 
+/** Fio dental em movimento de "C" contornando um dente. */
+export function Floss({className = '', strokeWidth = STROKE}: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M8.5 5.5c1.1 0 2 .6 3.5.6s2.4-.6 3.5-.6c2.1 0 3.2 1.8 2.9 4.2-.3 2.5-1.1 5.6-1.8 7.5-.3.8-1.1.8-1.5.1l-1.1-2.5c-.4-.9-1.6-.9-2 0l-1.1 2.5c-.4.7-1.2.7-1.5-.1-.7-1.9-1.5-5-1.8-7.5-.3-2.4.8-4.2 2.9-4.2Z" />
+      <path d="M3 10.5c1.8 0 2.5 1.8 4.4 2.1" />
+      <path d="M21 10.5c-1.8 0-2.5 1.8-4.4 2.1" />
+    </svg>
+  )
+}
+
 export function ClipboardIcon(props: IconProps) {
   return <ClipboardList {...(props as LucideProps)} strokeWidth={props.strokeWidth ?? STROKE} />
 }
@@ -53,6 +64,7 @@ export function PracticeGlyph({icon, className = ''}: {icon: PracticeIcon; class
 
 export function GuideGlyph({icon, className = ''}: {icon: Guide['icone']; className?: string}) {
   if (icon === 'brush') return <Toothbrush className={className} />
+  if (icon === 'floss') return <Floss className={className} />
   if (icon === 'aligner') return <Aligner className={className} />
   const Icon = icon === 'shield' ? Shield : Smile
   return <Icon className={className} strokeWidth={STROKE} aria-hidden="true" />

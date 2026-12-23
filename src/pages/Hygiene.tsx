@@ -2,6 +2,7 @@ import {useCallback, useEffect, useRef, useState} from 'react'
 import {useSearchParams} from 'react-router'
 import {CalendarPlus, Pause, Play, SkipBack, SkipForward, Volume2, VolumeX} from 'lucide-react'
 import {useClinic} from '../lib/clinic.tsx'
+import {clinicHygieneIds} from '../data/clinics.ts'
 import {useChecklist, usePreference} from '../lib/storage.ts'
 import {addMonths, buildIcs, downloadIcs} from '../lib/ics.ts'
 import {track} from '../lib/analytics.ts'
@@ -150,9 +151,20 @@ function BrushTimer() {
 
 function Guides() {
   const {clinic, base} = useClinic()
-  const [open, setOpen] = useState<string>('placa')
+  const [params] = useSearchParams()
+  const allowedIds = clinicHygieneIds(clinic)
+  const visibleGuides = guides.filter(g => allowedIds.includes(g.id))
+  const list = visibleGuides.length > 0 ? visibleGuides : guides
+  const requestedGuide = params.get('guia')
+  const validRequested = requestedGuide && list.some(g => g.id === requestedGuide) ? requestedGuide : null
+  const fallbackGuide = list.some(g => g.id === 'placa') ? 'placa' : (list[0]?.id ?? 'placa')
+  const [open, setOpen] = useState<string>(validRequested ?? fallbackGuide)
   const {isChecked, toggle, checked} = useChecklist(`higiene.${clinic.slug}`)
   const [reminder, setReminder] = useState<(typeof REMINDERS)[number]['id']>('escova-3m')
+
+  useEffect(() => {
+    if (validRequested) setOpen(validRequested)
+  }, [validRequested])
 
   const save = () => {
     const r = REMINDERS.find(x => x.id === reminder)!
@@ -164,7 +176,7 @@ function Guides() {
   return (
     <section className="flex flex-1 flex-col px-5 pt-5 pb-6">
       <div className="flex flex-col gap-3">
-        {guides.map(guide => {
+        {list.map(guide => {
           const n = guide.itens.filter(i => checked.includes(`${guide.id}.${i.id}`)).length
           return (
             <Accordion
