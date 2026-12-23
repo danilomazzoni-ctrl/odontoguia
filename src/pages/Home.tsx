@@ -417,9 +417,13 @@ function ArdosiaHero({clinic, plan, chrome}: {clinic: Clinic; plan: CarePlan | n
   const signer = findClinicMember(clinic, plan?.dentistaId)
   return (
     <section className="safe-top relative flex flex-col items-center px-6 pt-5 text-center">
-      <div className="ard-hero-glow" aria-hidden="true" />
+      <div className="ard-aurora" aria-hidden="true">
+        <span />
+        <span />
+        <span />
+      </div>
       {chrome}
-      <HeroMark size={108} logoUrl={clinic.logoUrl} marca={clinic.marca} />
+      <HeroMark size={140} logoUrl={clinic.logoUrl} marca={clinic.marca} />
       <p className="rise-in relative mt-1.5 font-brand text-[1.3rem] leading-tight font-bold text-primary">{clinic.nome}</p>
       <p className="rise-in relative mt-1 text-[0.76rem] font-medium text-muted">{clinic.subtitulo}</p>
 
@@ -516,7 +520,7 @@ function ArdosiaNav({
             style={delay()}
             className="nav-card ard-feature rise-in col-span-2 flex min-h-[86px] items-center gap-3.5 rounded-[22px] px-4 py-4 transition-transform duration-500 ease-calm active:scale-[0.99]"
           >
-            <span className="grid size-12 shrink-0 place-items-center rounded-[15px] bg-[var(--lilac-soft,var(--tone-lilac-soft))] text-[var(--lilac-ink,var(--tone-lilac))]">
+            <span className="grid size-12 shrink-0 place-items-center rounded-[15px] bg-[var(--tone-green-soft)] text-[var(--tone-green)]">
               <ClipboardIcon className="size-[24px]" strokeWidth={STROKE + 0.15} />
             </span>
             <span className="relative min-w-0 flex-1">
@@ -588,7 +592,7 @@ function ArdosiaNav({
                 ))}
               </span>
             ) : (
-              <span className="grid size-11 shrink-0 place-items-center rounded-[14px] bg-accent-soft text-accent-strong">
+              <span className="grid size-11 shrink-0 place-items-center rounded-[14px] bg-[color-mix(in_srgb,var(--primary)_9%,var(--surface))] text-primary">
                 <Users className="size-[22px]" strokeWidth={STROKE + 0.15} />
               </span>
             )}
