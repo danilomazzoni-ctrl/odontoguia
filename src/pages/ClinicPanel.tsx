@@ -37,13 +37,8 @@ import {
   type CarePlan,
   type PlanPreset,
 } from '../lib/plan.ts'
-import {
-  ClinicAuthGate,
-  ClinicCompactBrand,
-  getClinicSession,
-  lockClinic,
-  type ClinicSession,
-} from '../components/ClinicBrand.tsx'
+import {ClinicAuthGate, ClinicCompactBrand} from '../components/ClinicBrand.tsx'
+import {lockClinic, needsLogin, restoreClinicSession, type ClinicSession, type RestoreResult} from '../lib/clinicAuth.ts'
 import {buttonClass, Header, Segmented, STROKE, WhatsGlyph} from '../components/ui.tsx'
 
 type Tab = 'montar' | 'rapido' | 'metricas'
@@ -91,13 +86,19 @@ function addDaysYmd(days: number): string {
 export default function ClinicPanel() {
   const {clinic, base} = useClinic()
   const origin = typeof location !== 'undefined' ? location.origin : 'https://odontoguia.app'
-  const [session, setSession] = useState<ClinicSession | null>(() => getClinicSession(clinic))
+  const [auth, setAuth] = useState<RestoreResult | {status: 'checking'}>({status: 'checking'})
+  const session: ClinicSession | null = auth.status === 'ok' ? auth.session : null
+  const setSession = (next: ClinicSession | null) => setAuth(next ? {status: 'ok', session: next} : {status: 'locked'})
   const [tab, setTab] = useState<Tab>('montar')
   const [copiedKey, setCopiedKey] = useState('')
   const [version, setVersion] = useState(0)
 
+  // A senha é conferida no servidor: ao abrir, o token salvo é validado de novo.
   useEffect(() => {
-    setSession(getClinicSession(clinic))
+    let alive = true
+    setAuth({status: 'checking'})
+    void restoreClinicSession(clinic).then(result => { if (alive) setAuth(result) })
+    return () => { alive = false }
   }, [clinic])
 
   const stats = useMemo(() => localMonthStats(clinic.slug), [clinic.slug, version])
@@ -109,11 +110,20 @@ export default function ClinicPanel() {
     setTimeout(() => setCopiedKey(c => (c === key ? '' : c)), 1800)
   }
 
+  if (auth.status === 'checking') {
+    return (
+      <main className="flex flex-1 flex-col">
+        <Header title="Painel da clínica" serif={false} back={base || '/'} />
+        <p className="flex flex-1 items-center justify-center text-[0.86rem] text-muted" role="status">Verificando acesso…</p>
+      </main>
+    )
+  }
+
   if (!session) {
     return (
       <main className="flex flex-1 flex-col">
         <Header title="Painel da clínica" serif={false} back={base || '/'} />
-        <ClinicAuthGate clinic={clinic} onUnlock={setSession} />
+        <ClinicAuthGate clinic={clinic} onUnlock={setSession} notice={auth.status === 'locked' ? auth.notice : undefined} />
       </main>
     )
   }
@@ -123,7 +133,7 @@ export default function ClinicPanel() {
     setSession(null)
   }
 
-  const canLock = Boolean(clinic.senha || clinic.equipe?.some(m => m.senha))
+  const canLock = needsLogin(clinic)
 
   return (
     <main className="flex flex-1 flex-col">

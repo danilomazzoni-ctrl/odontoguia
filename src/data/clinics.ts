@@ -33,8 +33,8 @@ export type ClinicMember = {
   foto: string
   destaques: string[]
   bio: string
-  /** Senha individual para acesso ao painel /:slug/clinica. */
-  senha?: string
+  /** Tem login próprio no painel /:slug/clinica (a senha fica só no servidor, em CLINIC_PASSWORDS). */
+  login?: boolean
 }
 
 export type ClinicTreatment = {
@@ -79,8 +79,10 @@ export type Clinic = {
   isMatriz?: boolean
   /** Clínica de demonstração (permite exibir dica de senha no painel interno). */
   isDemo?: boolean
-  /** Senha de acesso ao painel /:slug/clinica (gate de recepção). */
-  senha?: string
+  /** Há senha compartilhada da recepção ("equipe") no servidor, em CLINIC_PASSWORDS. */
+  loginEquipe?: boolean
+  /** Só para clínicas de demonstração: senha pública, conferida no próprio app e exibida na tela. */
+  senhaDemo?: string
   /** Linha curta de responsável/CRO quando não há lista de equipe. */
   croResumo?: string
   /** Somente dígitos, com DDI e DDD (ex.: 5511999990000). */
@@ -131,7 +133,7 @@ export const clinics: Record<string, Clinic> = {
     croResumo: 'Dr. Ricardo Alencar · CRO 48210',
     isMatriz: true,
     isDemo: true,
-    senha: '1234',
+    senhaDemo: '1234',
     whatsapp: '5511900000001',
     linkAgenda: '',
     linkGoogleAvaliacao: 'https://www.google.com/maps/search/?api=1&query=Instituto+Alencar+Reabilita%C3%A7%C3%A3o',
@@ -147,7 +149,7 @@ export const clinics: Record<string, Clinic> = {
     iniciaisMonograma: 'OC',
     marca: 'coriolano',
     brandFont: 'rounded',
-    senha: '(removida)',
+    loginEquipe: true,
     whatsapp: '5511916919400',
     linkAgenda: '',
     linkGoogleAvaliacao: 'https://www.google.com/maps/search/?api=1&query=Odonto+Coriolano+Vila+Romana+S%C3%A3o+Paulo',
@@ -161,7 +163,7 @@ export const clinics: Record<string, Clinic> = {
         nome: 'Dra. Ana Paula Vilela Giometti',
         nomeCurto: 'Dra. Ana Paula',
         cro: '63119',
-        senha: '(removida)',
+        login: true,
         foto: '/clinics/odonto-coriolano/dra-ana-paula.jpg',
         destaques: ['Odontopediatria USP', 'Implantes', 'Odontologia Hospitalar', 'Laserterapia', 'Óxido Nitroso'],
         bio: 'Formada pela Universidade de Marília em 1993, com Pós-Graduação em Odontopediatria pela USP e Curso de Dentística Estética Adesiva pela USP. Realiza capacitação profissional com ciclos periódicos de 3 anos pela ABO do Paraná para clínicas de bebês, câncer bucal, atendimento a gestantes e outros pacientes de risco. Especialista em Implantes e Odontologia Hospitalar pela Faculdade Santa Marcelina, Pós-Graduação em Pacientes Oncológicos pelo Einstein, habilitação em Laserterapia e em sedação medicamentosa com óxido nitroso na odontologia pela Associação Paulista de Implantodontia e Ortodontia. Utiliza protocolo do IPEN/USP.',
@@ -171,7 +173,7 @@ export const clinics: Record<string, Clinic> = {
         nome: 'Dra. Maria Amália de Toledo Mazzoni',
         nomeCurto: 'Dra. Maria Amália',
         cro: '53929',
-        senha: '(removida)',
+        login: true,
         foto: '/clinics/odonto-coriolano/dra-maria-amalia.jpg',
         destaques: ['Ortodontia', 'Ortopedia Funcional', 'Periodontia', 'Microcirurgia', 'Laserterapia'],
         bio: 'Formada pela Universidade de Marília em 1994, com Pós-Graduação em Ortodontia e Ortopedia Funcional dos Maxilares. Aperfeiçoamento em Periodontia e aprimoramento em Microcirurgia e Cirurgia Plástica Experimental pela UNESP de Botucatu. Especialista em Ortodontia com habilitação em Laserterapia. Utiliza protocolo do IPEN/USP.',
@@ -181,7 +183,7 @@ export const clinics: Record<string, Clinic> = {
         nome: 'Dra. Juliana Loiola Bydlowssk',
         nomeCurto: 'Dra. Juliana',
         cro: '77754',
-        senha: '(removida)',
+        login: true,
         foto: '/clinics/odonto-coriolano/dra-juliana.jpg',
         destaques: ['Endodontia', 'Pacientes Especiais USP', 'TEA', 'Saúde Pública'],
         bio: 'Formada pela Pontifícia Universidade Católica de Campinas em 2000. Especialista em Endodontia pelo Hospital Geral do Exército – São Paulo (2007). Especialista em Pacientes com Necessidades Especiais pela Fundecto USP São Paulo (2022) e imersão em tratamento do Espectro Autista (TEA) na odontologia (2022). Especialista em Saúde Pública com ênfase em Saúde da Família pela Universidade Anhembi Morumbi (2023). Cirurgiã-dentista do CEO-AMA Anhanguera desde março de 2023 e curso de Cardiologia Básica e Pneumologia Básica para Cirurgiões-Dentistas no InCor/HC-USP (2023).',
@@ -272,7 +274,7 @@ export const clinics: Record<string, Clinic> = {
     iniciaisMonograma: 'CM',
     croResumo: 'Dra. Clara Mendes · CRO 91204',
     isDemo: true,
-    senha: '1234',
+    senhaDemo: '1234',
     whatsapp: '5511900000002',
     linkAgenda: '',
     linkGoogleAvaliacao: 'https://www.google.com/maps/search/?api=1&query=Dra+Clara+Mendes+DTM',
@@ -310,7 +312,7 @@ export const clinics: Record<string, Clinic> = {
     iniciaisMonograma: 'CN',
     croResumo: 'Dr. Henrique Nobre · CRO 67412',
     isDemo: true,
-    senha: '1234',
+    senhaDemo: '1234',
     whatsapp: '5511900000003',
     linkAgenda: '',
     linkGoogleAvaliacao: 'https://www.google.com/maps/search/?api=1&query=Cl%C3%ADnica+Nobre+Implantes',

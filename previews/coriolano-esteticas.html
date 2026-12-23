@@ -1,0 +1,991 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Odonto Coriolano · Prévias de estética</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Quicksand:wght@500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=DM+Sans:opsz,wght@9..40,400..700&display=swap" />
+<style>
+/* ── Página de prévias ─────────────────────────────────────────────── */
+* { box-sizing: border-box; }
+body { margin: 0; background: #EFECE7; color: #1e1d22; font-family: Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+.page-head { max-width: 1100px; margin: 0 auto; padding: 44px 24px 4px; }
+.page-head .kicker { font: 600 11px/1 Inter; letter-spacing: .24em; text-transform: uppercase; color: #8b857d; }
+.page-head h1 { font: 500 44px/1.05 'Cormorant Garamond', serif; margin: 10px 0 8px; letter-spacing: -.01em; }
+.page-head p { max-width: 720px; color: #5d5952; font-size: 15px; line-height: 1.55; margin: 0 0 6px; }
+.page-head .how { display: inline-flex; gap: 8px; align-items: center; margin-top: 10px; padding: 8px 14px; border-radius: 999px; background: #fff; font-size: 13px; color: #4e4a44; box-shadow: 0 1px 0 rgba(0,0,0,.04); }
+.replay-all { border: 0; background: #1e1d22; color: #fff; border-radius: 999px; padding: 9px 16px; font: 600 13px Inter; cursor: pointer; margin-left: 8px; }
+
+.block { max-width: 1100px; margin: 28px auto; padding: 30px 26px 34px; background: #FBFAF8; border-radius: 30px; box-shadow: 0 1px 0 rgba(0,0,0,.03), 0 30px 60px -48px rgba(30,25,20,.35); }
+.block-head { display: flex; flex-wrap: wrap; gap: 18px 28px; justify-content: space-between; align-items: flex-end; }
+.block-num { font: 600 11px/1 Inter; letter-spacing: .24em; text-transform: uppercase; color: #8b857d; display: flex; gap: 10px; align-items: center; }
+.badge-rec { background: #1e1d22; color: #F3E3BE; padding: 5px 10px; border-radius: 999px; letter-spacing: .14em; font-size: 10px; }
+.block-name { margin: 8px 0 4px; font-size: 34px; line-height: 1.05; }
+.block-tag { color: #6a655e; font-size: 14px; margin: 0; }
+.block-desc { max-width: 560px; color: #4f4b45; font-size: 14px; line-height: 1.55; margin: 10px 0 0; }
+.spec { display: grid; gap: 10px; min-width: 260px; }
+.swatches { display: flex; gap: 8px; }
+.sw { display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 10px; color: #7b766f; }
+.sw i { width: 34px; height: 34px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); display: block; }
+.spec-line { font-size: 12.5px; color: #5d5952; }
+.spec-line b { color: #2a2824; font-weight: 600; }
+.phones { display: flex; flex-wrap: wrap; gap: 30px; justify-content: center; margin-top: 30px; }
+.phone-wrap { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.phone-cap { font: 600 11px/1 Inter; letter-spacing: .18em; text-transform: uppercase; color: #8b857d; display: flex; gap: 10px; align-items: center; height: 30px; }
+.phone-cap button { border: 1px solid #d9d4cc; background: #fff; border-radius: 999px; padding: 7px 12px; font: 600 11px Inter; letter-spacing: .06em; text-transform: none; color: #3b3833; cursor: pointer; }
+.phone-cap button:hover { border-color: #b7ae9f; }
+
+.phone { width: 318px; height: 664px; border-radius: 48px; padding: 9px; background: linear-gradient(150deg, #34343b, #0d0d10 55%, #26262c); box-shadow: 0 34px 60px -34px rgba(20,18,30,.55), inset 0 0 0 1.5px #44444c; position: relative; }
+.screen { position: relative; width: 100%; height: 100%; border-radius: 40px; overflow: hidden; background: var(--bg); color: var(--ink); font-family: var(--ui); isolation: isolate; }
+.notch { position: absolute; top: 9px; left: 50%; transform: translateX(-50%); width: 92px; height: 26px; border-radius: 20px; background: #0b0b0e; z-index: 40; }
+.scroll { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; }
+.scroll::-webkit-scrollbar { display: none; }
+.sb { height: 44px; display: flex; justify-content: space-between; align-items: center; padding: 4px 26px 0 30px; font: 600 12.5px/1 -apple-system, 'Inter', sans-serif; color: var(--ink); }
+.sb svg { height: 11px; width: auto; }
+
+.ideas { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 28px; align-items: start; margin-top: 26px; }
+.idea-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.idea-list li { display: grid; grid-template-columns: 30px 1fr; gap: 12px; align-items: start; background: #fff; border-radius: 16px; padding: 12px 14px; box-shadow: 0 1px 0 rgba(0,0,0,.03); }
+.idea-list .n { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: #F1EDF9; color: #5E4BA6; font: 700 12px Inter; }
+.idea-list b { display: block; font-size: 14px; color: #24222a; margin-bottom: 2px; }
+.idea-list span { font-size: 13px; color: #5d5952; line-height: 1.45; }
+.note { font-size: 12.5px; color: #6f6a63; margin-top: 12px; line-height: 1.5; }
+
+.logos { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 18px; margin-top: 24px; }
+.logo-card { border-radius: 24px; padding: 22px 18px 18px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; background: var(--bg); color: var(--ink); font-family: var(--ui); }
+.logo-card .lg-host { width: 168px; height: 168px; }
+.logo-card h3 { margin: 4px 0 0; font: 600 15px Inter; color: #24222a; }
+.logo-card p { margin: 0; font-size: 12.5px; color: #5d5952; line-height: 1.45; max-width: 250px; }
+.logo-card button { margin-top: 4px; border: 1px solid #d9d4cc; background: #fff; border-radius: 999px; padding: 7px 12px; font: 600 11px Inter; color: #3b3833; cursor: pointer; }
+
+.closing { max-width: 1100px; margin: 10px auto 60px; padding: 0 26px; color: #5d5952; font-size: 14px; line-height: 1.6; }
+
+/* ── Direções (tokens) ─────────────────────────────────────────────── */
+.d1 {
+  --bg: #FAF7F2; --surface: #FFFFFF; --line: #ECE5DA; --ink: #2A2433; --muted: #736C7A;
+  --primary: #3B3054; --primary2: #574A7C; --on: #FFFFFF;
+  --lilac: #8C79C4; --lilac-ink: #5F4C9E; --lilac-soft: #F2EEF9;
+  --gold: #B8934F; --gold-soft: #F5ECDA; --gold-ink: #8A6A2E;
+  --wa: #1E8A55; --radius: 20px; --btn-radius: 999px;
+  --display: 'Cormorant Garamond', Georgia, serif; --ui: 'Inter', system-ui, sans-serif;
+  --logo-ink: #3B3054; --shadow-ink: #3B3054;
+  --splash-bg: radial-gradient(60% 40% at 50% 44%, #F6ECD9 0%, transparent 70%), #FAF7F2;
+  --splash-ink: #2A2433;
+}
+.d2 {
+  --bg: #F4F6FB; --surface: #FFFFFF; --line: #E3E7F1; --ink: #1B2236; --muted: #5F667C;
+  --primary: #3E4C78; --primary2: #5868A0; --on: #FFFFFF;
+  --lilac: #8E7DDF; --lilac-ink: #5E4CB8; --lilac-soft: #EFECFD;
+  --gold: #C2A060; --gold-soft: #F6EEDD; --gold-ink: #8A6A2E;
+  --wa: #21A35C; --radius: 22px; --btn-radius: 16px;
+  --display: 'Plus Jakarta Sans', system-ui, sans-serif; --ui: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --logo-ink: #3E4C78; --shadow-ink: #3E4C78;
+  --splash-bg: radial-gradient(55% 34% at 50% 42%, rgba(198,164,98,.20) 0%, transparent 72%), radial-gradient(80% 60% at 50% 100%, rgba(142,125,223,.22), transparent 70%), #121829;
+  --splash-ink: #F3EEE4;
+}
+.d3 {
+  --bg: #F5F8F7; --surface: #FFFFFF; --line: #E2E9E7; --ink: #1C2A2B; --muted: #5E6C6C;
+  --primary: #1F5A61; --primary2: #2D747C; --on: #FFFFFF;
+  --lilac: #9883D5; --lilac-ink: #6550AE; --lilac-soft: #F1EEFA;
+  --gold: #BD9A5C; --gold-soft: #F5EDDC; --gold-ink: #876628;
+  --wa: #1F9D5B; --radius: 24px; --btn-radius: 999px;
+  --display: 'Fraunces', Georgia, serif; --ui: 'DM Sans', system-ui, sans-serif;
+  --logo-ink: #1F5A61; --shadow-ink: #1F5A61;
+  --splash-bg: radial-gradient(70% 46% at 50% 42%, #ECE6FA 0%, rgba(236,230,250,0) 72%), radial-gradient(60% 40% at 50% 90%, #E3F1EE, transparent 70%), #F5F8F7;
+  --splash-ink: #1C2A2B;
+}
+.d1 .block-name, .d1.block-name { font-family: 'Cormorant Garamond', serif; font-weight: 500; font-size: 40px; }
+.d2 .block-name { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; letter-spacing: -.02em; }
+.d3 .block-name { font-family: 'Fraunces', serif; font-weight: 400; }
+
+/* ── Ícones e tons ─────────────────────────────────────────────────── */
+.i { width: 20px; height: 20px; flex: none; }
+.t-lilac { --ti: var(--lilac-ink); --ts: var(--lilac-soft); }
+.t-mint { --ti: #2A8A6C; --ts: #E3F4ED; }
+.t-sky { --ti: #3974A6; --ts: #E4EFF8; }
+.t-gold { --ti: var(--gold-ink); --ts: var(--gold-soft); }
+
+/* ── Logo ──────────────────────────────────────────────────────────── */
+.lg { display: block; width: 100%; height: 100%; overflow: visible; }
+.lg .t-gold { opacity: 0; }
+.lg-comet, .lg-sat, .lg-spark { opacity: 0; }
+.lg-aura, .lg-ring, .lg-ring2, .lg-comet, .lg-orbit, .lg-disc, .lg-float { transform-box: view-box; transform-origin: 60px 60px; }
+.lg-spark { transform-box: fill-box; transform-origin: center; }
+.lg-mini .lg-aura, .lg-mini .lg-ring2, .lg-mini .lg-sat, .lg-mini .lg-comet, .lg-mini .lg-spark { display: none; }
+
+/* Repouso (herói): discreto, contínuo. */
+.idle .lg-aura { animation: aura 7s ease-in-out infinite; }
+.idle .lg-float { animation: float 6.5s ease-in-out infinite; }
+.idle .lg-shine { animation: shine-loop 9s cubic-bezier(.45,.05,.25,1) 1.4s infinite; }
+.idle .lg-spark { animation: twinkle 5s ease-in-out 0.6s infinite; }
+.idle .lg-spark2 { animation-delay: 3.1s; }
+/* Variação 1: bisel de relógio (um arco de luz dourada percorre o aro). */
+.idle .lg-bezel .lg-comet { opacity: .95; animation: spin 12s linear infinite; }
+.lg-bezel .lg-spark2 { display: none; }
+/* Variação 2: pérola (o dourado do aro gira devagar e um satélite orbita). */
+.idle .lg-pearl .lg-ring { animation: spin 26s linear infinite; }
+.idle .lg-pearl .lg-orbit { animation: spin 22s linear infinite; }
+.lg-pearl .lg-sat { opacity: 1; }
+.lg-pearl .lg-spark2 { display: none; }
+/* Variação 3: aura (halo lilás respira e dois brilhos dourados se alternam). */
+.idle .lg-aurav .lg-aura { animation: aura-strong 6s ease-in-out infinite; }
+.idle .lg-aurav .lg-ring2 { animation: spin 40s linear infinite reverse; }
+.lg-aurav .lg-ring2 { stroke-dasharray: .012 .02; opacity: .8; }
+
+@keyframes aura { 0%, 100% { transform: scale(.92); opacity: .7; } 50% { transform: scale(1.04); opacity: 1; } }
+@keyframes aura-strong { 0%, 100% { transform: scale(.86); opacity: .65; } 50% { transform: scale(1.1); opacity: 1; } }
+@keyframes float { 0%, 100% { transform: translateY(1px); } 50% { transform: translateY(-1.6px); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes shine-loop { 0%, 70% { transform: translateX(0); } 100% { transform: translateX(150px); } }
+@keyframes twinkle { 0%, 58%, 100% { opacity: 0; transform: scale(.35) rotate(0deg); } 72% { opacity: 1; transform: scale(1) rotate(45deg); } 86% { opacity: .2; transform: scale(.6) rotate(80deg); } }
+
+/* Desenho (abertura): o contorno nasce em ouro e assenta na cor da marca. */
+.drawing .t-gold { animation: fade-out .7s ease 1.45s both; }
+.drawing .t-gold path { stroke-dasharray: 1; animation: draw 1.25s cubic-bezier(.65,0,.35,1) .2s both; }
+.drawing .t-ink { animation: fade-in .7s ease 1.25s both; }
+.drawing .t-wave { stroke-dasharray: 1; animation: draw .75s cubic-bezier(.65,0,.35,1) 1.0s both; }
+.drawing .lg-ring { stroke-dasharray: 1; animation: draw 1.15s cubic-bezier(.65,0,.35,1) .4s both; }
+.drawing .lg-ring2 { stroke-dasharray: 1; animation: draw 1.3s cubic-bezier(.65,0,.35,1) .6s both; }
+.drawing .lg-disc { animation: disc-in .85s cubic-bezier(.2,.8,.2,1) .9s both; }
+.drawing .lg-aura { animation: fade-in 1s ease 1s both; }
+.drawing .lg-shine { animation: shine-once 1s cubic-bezier(.45,.05,.25,1) 1.8s both; }
+.drawing .lg-spark { animation: pop .8s cubic-bezier(.2,.8,.2,1) 2.0s both; }
+.drawing .lg-spark2 { animation-delay: 2.2s; }
+.drawing .lg-sat { animation: fade-in .6s ease 1.9s both; }
+.lg-aurav .lg-ring2 { }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fade-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes disc-in { from { opacity: 0; transform: scale(.72); } to { opacity: 1; transform: none; } }
+@keyframes shine-once { from { transform: translateX(0); } to { transform: translateX(150px); } }
+@keyframes pop { 0% { opacity: 0; transform: scale(.2) rotate(-40deg); } 60% { opacity: 1; transform: scale(1.18) rotate(12deg); } 100% { opacity: 1; transform: scale(1) rotate(0); } }
+
+/* ── Abertura (splash) ─────────────────────────────────────────────── */
+.splash { position: absolute; inset: 0; z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-bottom: 60px; pointer-events: none; }
+.splash::before { content: ""; position: absolute; inset: 0; background: var(--splash-bg); z-index: -1; }
+.sp-logo { width: 150px; height: 150px; will-change: transform; }
+.sp-logo .lg-host { width: 100%; height: 100%; }
+.sp-word { margin-top: 18px; color: var(--splash-ink); white-space: nowrap; }
+.sp-tag { margin-top: 8px; color: var(--splash-ink); opacity: .7; }
+.d1 .sp-word { font: 500 12px/1 'Inter'; letter-spacing: .4em; text-transform: uppercase; padding-left: .4em; }
+.d1 .sp-tag { font: italic 400 17px/1 'Cormorant Garamond'; }
+.d2 .sp-word { font: 600 24px/1 'Quicksand'; letter-spacing: .01em; }
+.d2 .sp-tag { font: 600 10px/1 'Plus Jakarta Sans'; letter-spacing: .3em; text-transform: uppercase; color: #D9BE86; opacity: 1; padding-left: .3em; }
+.d3 .sp-word { font: 400 27px/1 'Fraunces'; letter-spacing: -.01em; }
+.d3 .sp-tag { font: 500 12px/1 'DM Sans'; letter-spacing: .08em; color: var(--lilac-ink); opacity: 1; }
+
+.phone-splash:not(.play) .splash > * { opacity: 0; }
+.play .sp-word { animation: word-in 1s cubic-bezier(.2,.8,.2,1) 1.55s both, fade-out .4s ease 2.9s forwards; }
+.d2.play .sp-word, .d2 .play .sp-word { animation-name: word-in-plain, fade-out; }
+.d3 .play .sp-word { animation-name: word-in-plain, fade-out; }
+.play .sp-tag { animation: rise-tag .8s cubic-bezier(.2,.8,.2,1) 1.85s both, fade-out .4s ease 2.9s forwards; }
+.play .splash::before { animation: fade-out .75s cubic-bezier(.65,0,.35,1) 3.05s forwards; }
+.d3 .play .splash::before { animation: bloom-out .8s cubic-bezier(.65,0,.35,1) 3.0s forwards; }
+.play .sp-logo { animation: fly .8s cubic-bezier(.65,0,.35,1) 3.0s forwards; }
+.phone-splash.done .splash { display: none; }
+@keyframes word-in { from { opacity: 0; letter-spacing: .75em; } to { opacity: 1; letter-spacing: .4em; } }
+@keyframes word-in-plain { from { opacity: 0; transform: translateY(8px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes rise-tag { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes fly { to { transform: translate(var(--dx, 0px), var(--dy, 0px)) scale(var(--s, 1)); } }
+@keyframes bloom-out { from { opacity: 1; transform: scale(1); filter: blur(0); } to { opacity: 0; transform: scale(1.15); filter: blur(10px); } }
+
+/* Home sob a abertura: entra quando o logo pousa. */
+.rise { animation: rise .8s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i, 0) * 70ms + .1s); }
+.phone-splash .rise { animation: none; opacity: 0; }
+.phone-splash.play .rise { animation: rise .8s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(3.3s + var(--i, 0) * 80ms); }
+.phone-splash .hero .lg-host { opacity: 0; }
+.phone-splash.done .hero .lg-host { opacity: 1; }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+/* ── Tela do paciente ──────────────────────────────────────────────── */
+.top-chip { position: absolute; top: 50px; right: 16px; z-index: 3; display: inline-flex; gap: 5px; align-items: center; padding: 6px 10px; border-radius: 999px; background: color-mix(in srgb, var(--surface) 85%, transparent); border: 1px solid var(--line); font: 600 10.5px var(--ui); color: var(--ink); backdrop-filter: blur(8px); }
+.top-chip .i { width: 13px; height: 13px; color: var(--lilac-ink); }
+.hero { position: relative; text-align: center; padding: 6px 22px 0; }
+.hero::before { content: ""; position: absolute; left: -20%; right: -20%; top: -60px; height: 300px; z-index: -1; background: radial-gradient(40% 36% at 30% 30%, color-mix(in srgb, var(--lilac) 16%, transparent), transparent 70%), radial-gradient(36% 30% at 72% 26%, color-mix(in srgb, var(--gold) 14%, transparent), transparent 70%); filter: blur(10px); }
+.hero .lg-host { width: 104px; height: 104px; margin: 4px auto 0; }
+.brand { margin-top: 8px; color: var(--ink); }
+.place { margin-top: 3px; color: var(--muted); }
+.greet { margin-top: 20px; }
+.h1 { margin: 6px 0 0; color: var(--ink); }
+.open { display: inline-flex; align-items: center; gap: 7px; margin-top: 14px; padding: 6px 12px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); font: 500 11px var(--ui); color: var(--muted); }
+.open .dot { width: 7px; height: 7px; border-radius: 50%; background: #2FA56A; box-shadow: 0 0 0 3px rgba(47,165,106,.16); animation: pulse 2.6s ease-in-out infinite; }
+.open.closed .dot { background: var(--gold); box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 20%, transparent); }
+@keyframes pulse { 0%, 100% { box-shadow: 0 0 0 3px rgba(47,165,106,.16); } 50% { box-shadow: 0 0 0 6px rgba(47,165,106,.04); } }
+.lbl { margin: 24px 20px 9px; font: 600 10px/1 var(--ui); letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
+.cards { display: grid; gap: 9px; padding: 0 16px; }
+.card { display: flex; align-items: center; gap: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 12px 12px 13px; text-decoration: none; color: inherit; }
+.ico { width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center; flex: none; background: var(--ts, var(--lilac-soft)); color: var(--ti, var(--lilac-ink)); }
+.ico .i { width: 21px; height: 21px; }
+.ct { flex: 1; min-width: 0; }
+.card-t { display: block; font: 600 13.5px/1.25 var(--ui); color: var(--ink); }
+.card-d { display: block; margin-top: 2px; font: 400 11.5px/1.38 var(--ui); color: var(--muted); }
+.chev { width: 17px; height: 17px; color: color-mix(in srgb, var(--muted) 70%, transparent); }
+.team { margin: 9px 16px 0; display: flex; align-items: center; gap: 12px; padding: 11px 12px 11px 13px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); }
+.avs { display: flex; flex: none; }
+.avs img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 2px solid var(--surface); margin-left: -11px; background: var(--lilac-soft); }
+.avs img:first-child { margin-left: 0; }
+.foot { position: sticky; bottom: 0; z-index: 4; margin-top: 18px; padding: 14px 16px 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: linear-gradient(to top, var(--bg) 62%, color-mix(in srgb, var(--bg) 0%, transparent)); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 46px; padding: 0 16px; border-radius: var(--btn-radius); font: 600 13px/1 var(--ui); text-decoration: none; white-space: nowrap; border: 0; cursor: pointer; }
+.btn .i { width: 17px; height: 17px; }
+.btn-primary { color: var(--on); background: linear-gradient(180deg, var(--primary2), var(--primary)); box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 12px 22px -14px var(--primary); }
+.btn-wa { color: #fff; background: linear-gradient(180deg, color-mix(in srgb, var(--wa) 82%, #fff), var(--wa)); box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 12px 22px -14px var(--wa); }
+.btn-line { color: var(--ink); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+.btn-soft { color: var(--lilac-ink); background: var(--lilac-soft); }
+.btn.sm { height: 40px; padding: 0 14px; font-size: 12.5px; }
+
+/* Direção 1 · Ateliê */
+.d1 .brand { font: 500 10.5px/1 var(--ui); letter-spacing: .38em; text-transform: uppercase; padding-left: .38em; margin-top: 10px; }
+.d1 .place { font: italic 400 15px/1.2 var(--display); margin-top: 6px; }
+.d1 .greet { font: 600 10px/1 var(--ui); letter-spacing: .26em; text-transform: uppercase; color: var(--gold-ink); }
+.d1 .h1 { font: 500 31px/1.04 var(--display); letter-spacing: -.01em; }
+.d1 .h1 em { font-style: italic; color: var(--lilac-ink); }
+.d1 .lbl { color: var(--gold-ink); }
+.d1 .ico { border-radius: 50%; background: var(--lilac-soft); color: var(--lilac-ink); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 32%, transparent); }
+.d1 .chev { color: var(--gold); }
+.d1 .btn-primary { box-shadow: inset 0 0 0 1px rgba(232,211,164,.32), inset 0 1px 0 rgba(255,255,255,.16), 0 12px 22px -14px var(--primary); }
+.d1 .card-t { font-weight: 600; }
+
+/* Direção 2 · Ardósia */
+.d2 .brand { font: 700 19px/1 'Quicksand'; color: var(--primary); margin-top: 6px; }
+.d2 .place { font: 500 11.5px/1.3 var(--ui); }
+.d2 .greet { font: 600 11px/1 var(--ui); color: var(--lilac-ink); letter-spacing: .02em; }
+.d2 .h1 { font: 800 23px/1.16 var(--display); letter-spacing: -.025em; }
+.d2 .h1 em { font-style: normal; background: linear-gradient(90deg, var(--lilac-ink), var(--primary2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.d2 .card, .d2 .team { border: 0; box-shadow: 0 1px 2px rgba(27,34,54,.05), 0 12px 26px -18px rgba(62,76,120,.32); }
+.bento { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; padding: 0 16px; }
+.bento .card.half { flex-direction: column; align-items: flex-start; gap: 10px; padding: 13px; }
+.bento .card.half .chev { display: none; }
+.bento .card.wide { grid-column: span 2; }
+.d2 .card.feat { background: linear-gradient(135deg, #46568A 0%, #303B62 62%, #2A3253 100%); position: relative; overflow: hidden; }
+.d2 .card.feat::after { content: ""; position: absolute; right: -30px; top: -40px; width: 140px; height: 140px; border-radius: 50%; border: 1px solid rgba(233,209,157,.28); box-shadow: 0 0 0 14px rgba(233,209,157,.05); }
+.d2 .card.feat .card-t { color: #fff; }
+.d2 .card.feat .card-d { color: rgba(255,255,255,.74); }
+.d2 .card.feat .ico { background: rgba(255,255,255,.1); color: #F0DCAA; box-shadow: inset 0 0 0 1px rgba(240,220,170,.32); }
+.d2 .card.feat .chev { color: #F0DCAA; }
+.d2 .ico { border-radius: 13px; }
+
+/* Direção 3 · Brisa */
+.d3 .brand { font: 500 19px/1 var(--display); letter-spacing: -.01em; margin-top: 6px; }
+.d3 .place { font: 500 11.5px/1.3 var(--ui); }
+.d3 .greet { font: 500 12px/1 var(--ui); color: var(--lilac-ink); }
+.d3 .h1 { font: 400 27px/1.08 var(--display); letter-spacing: -.02em; padding: 0 6px; }
+.d3 .h1 em { font-style: italic; color: var(--lilac-ink); }
+.d3 .card { border-radius: 24px; padding: 13px; }
+.d3 .ico { border-radius: 50%; }
+.d3 .card .chev { width: 28px; height: 28px; padding: 6px; border-radius: 50%; background: var(--bg); color: var(--primary); }
+.d3 .card.feat { background: linear-gradient(135deg, #EAF4F2, #F3F0FB); border-color: #D7E7E3; }
+.d3 .team { border-radius: 24px; }
+
+/* ── Painel do dentista ────────────────────────────────────────────── */
+.pn-top { display: flex; align-items: center; justify-content: space-between; padding: 0 12px 4px; font: 600 14px var(--ui); }
+.ib { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; color: var(--ink); flex: none; }
+.ib .i { width: 19px; height: 19px; }
+.ib.soft { background: var(--lilac-soft); color: var(--lilac-ink); width: 40px; height: 40px; border-radius: 13px; }
+.pn-hello { display: flex; gap: 11px; align-items: center; margin: 6px 16px 12px; }
+.pn-hello .mini { width: 46px; height: 46px; flex: none; }
+.pn-h { font: 600 14.5px/1.2 var(--ui); color: var(--ink); }
+.pn-s { margin-top: 2px; font: 400 11.5px/1.3 var(--ui); color: var(--muted); }
+.pn-s b { color: var(--lilac-ink); font-weight: 600; }
+.d1 .pn-h { font: 500 20px/1.1 var(--display); }
+.d3 .pn-h { font: 400 18px/1.15 var(--display); }
+.tabs { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); margin: 0 16px; padding: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; }
+.d2 .tabs { border-radius: 16px; border: 0; box-shadow: 0 1px 2px rgba(27,34,54,.05), 0 8px 20px -16px rgba(62,76,120,.4); }
+.tabs button { position: relative; z-index: 1; border: 0; background: none; font: 600 11.5px/1 var(--ui); color: var(--muted); padding: 9px 0; border-radius: 999px; transition: color .35s; cursor: pointer; }
+.tabs button.on { color: var(--on); }
+.tab-ind { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / 3); border-radius: 999px; background: linear-gradient(180deg, var(--primary2), var(--primary)); box-shadow: 0 8px 16px -10px var(--primary); transition: transform .45s cubic-bezier(.2,.8,.2,1); }
+.d2 .tab-ind { border-radius: 12px; }
+
+.presets { margin: 14px 16px 0; padding: 13px 0 13px 13px; border-radius: var(--radius); position: relative; overflow: hidden; }
+.pr-head { display: flex; align-items: baseline; justify-content: space-between; padding-right: 13px; }
+.pr-head span { display: inline-flex; gap: 6px; align-items: center; font: 700 12.5px/1 var(--ui); }
+.pr-head span .i { width: 15px; height: 15px; }
+.pr-head small { font: 500 10.5px var(--ui); opacity: .75; }
+.pr-row { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin-top: 11px; padding-right: 13px; }
+.pr-row::-webkit-scrollbar { display: none; }
+.pr { flex: none; width: 104px; padding: 10px; border-radius: 15px; display: flex; flex-direction: column; gap: 6px; }
+.pr .i { width: 18px; height: 18px; }
+.pr b { font: 600 11.5px/1.2 var(--ui); }
+.pr small { font: 500 10px/1 var(--ui); opacity: .72; }
+.pr.add { align-items: flex-start; justify-content: space-between; }
+/* D1: cartão ameixa escuro com filetes dourados (bem diferente dos passos). */
+.d1 .presets { background: radial-gradient(80% 70% at 100% 0%, rgba(201,161,90,.22), transparent 60%), linear-gradient(160deg, #3B3054, #2A2340); color: #F7F3EC; box-shadow: 0 16px 30px -20px rgba(42,35,64,.8); }
+.d1 .pr-head span .i { color: #E3C98F; }
+.d1 .pr { background: rgba(255,255,255,.07); border: 1px solid rgba(232,211,164,.22); color: #F7F3EC; }
+.d1 .pr .i { color: #E3C98F; }
+.d1 .pr.on { background: rgba(232,211,164,.16); border-color: #E3C98F; }
+.d1 .pr.add { border-style: dashed; }
+/* D2: vidro lavanda. */
+.d2 .presets { background: linear-gradient(135deg, #ECE8FD 0%, #E4EAF9 100%); color: var(--ink); box-shadow: inset 0 0 0 1px rgba(142,125,223,.22); }
+.d2 .pr-head span .i { color: var(--lilac-ink); }
+.d2 .pr { background: rgba(255,255,255,.82); box-shadow: 0 1px 2px rgba(27,34,54,.05), 0 8px 16px -14px rgba(62,76,120,.5); color: var(--ink); }
+.d2 .pr .i { color: var(--lilac-ink); }
+.d2 .pr.on { background: #fff; box-shadow: inset 0 0 0 1.5px var(--primary), 0 8px 16px -12px rgba(62,76,120,.55); }
+.d2 .pr.add { background: rgba(255,255,255,.35); box-shadow: inset 0 0 0 1px rgba(94,76,184,.3); }
+/* D3: petróleo profundo. */
+.d3 .presets { background: radial-gradient(70% 70% at 100% 0%, rgba(152,131,213,.35), transparent 60%), linear-gradient(150deg, #22636A, #18474D); color: #EEF6F4; }
+.d3 .pr-head span .i { color: #D9C9FF; }
+.d3 .pr { background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.12); color: #EEF6F4; }
+.d3 .pr .i { color: #D9C9FF; }
+.d3 .pr.on { background: rgba(255,255,255,.18); border-color: #D9C9FF; }
+.d3 .pr.add { border-style: dashed; }
+
+.or { display: flex; align-items: center; gap: 10px; margin: 16px 20px 2px; font: 500 10.5px/1 var(--ui); color: var(--muted); }
+.or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.step { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 13px; margin: 9px 16px 0; }
+.d2 .step { border: 0; box-shadow: 0 1px 2px rgba(27,34,54,.05), 0 10px 22px -18px rgba(62,76,120,.35); }
+.st-head { display: flex; gap: 10px; align-items: center; }
+.num { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font: 700 11px/1 var(--ui); background: var(--lilac-soft); color: var(--lilac-ink); flex: none; }
+.d1 .num { background: transparent; box-shadow: inset 0 0 0 1px var(--gold); color: var(--gold-ink); font-family: var(--display); font-size: 14px; font-weight: 600; }
+.st-head b { display: block; font: 600 13px/1.2 var(--ui); color: var(--ink); }
+.st-head small { display: block; margin-top: 2px; font: 400 10.5px/1.2 var(--ui); color: var(--muted); }
+.st-head .done-tag { margin-left: auto; font: 600 10px var(--ui); color: #2A8A6C; display: inline-flex; gap: 3px; align-items: center; }
+.st-head .done-tag .i { width: 13px; height: 13px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 11px; }
+.chip { display: inline-flex; align-items: center; gap: 5px; padding: 7px 11px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); font: 500 11.5px/1 var(--ui); color: var(--muted); }
+.chip .i { width: 13px; height: 13px; }
+.chip.on { border-color: color-mix(in srgb, var(--lilac) 55%, transparent); background: var(--lilac-soft); color: var(--ink); font-weight: 600; }
+.chip.on .i { color: var(--lilac-ink); }
+.seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; margin-top: 10px; padding: 3px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line); }
+.seg span { text-align: center; padding: 7px 0; font: 600 11px/1 var(--ui); color: var(--muted); border-radius: 9px; }
+.seg .on { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(20,20,40,.1); }
+.suggest { margin-top: 10px; padding: 9px 10px; border-radius: 13px; background: color-mix(in srgb, var(--gold-soft) 75%, transparent); border: 1px dashed color-mix(in srgb, var(--gold) 55%, transparent); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.suggest > span:first-child { display: inline-flex; gap: 5px; align-items: center; font: 600 10.5px/1.2 var(--ui); color: var(--gold-ink); width: 100%; }
+.suggest .i { width: 13px; height: 13px; }
+.sg { background: var(--surface); border: 1px solid color-mix(in srgb, var(--gold) 40%, var(--line)); border-radius: 999px; padding: 5px 9px; font: 600 10.5px/1 var(--ui); color: var(--ink); }
+.sendbar { position: sticky; bottom: 0; z-index: 4; margin-top: 16px; padding: 10px 12px 18px 16px; display: flex; align-items: center; gap: 8px; background: color-mix(in srgb, var(--surface) 90%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-top: 1px solid var(--line); }
+.sum { flex: 1; min-width: 0; }
+.sum b { display: block; font: 700 12.5px/1.2 var(--ui); color: var(--ink); }
+.sum small { display: block; margin-top: 2px; font: 400 10.5px/1.2 var(--ui); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ── Envio rápido (proposta) ───────────────────────────────────────── */
+.x-title { padding: 6px 18px 0; }
+.x-title h2 { margin: 0; font: 800 21px/1.15 var(--display); letter-spacing: -.02em; color: var(--ink); }
+.x-title p { margin: 4px 0 0; font: 400 11.5px/1.4 var(--ui); color: var(--muted); }
+.qr-card { margin: 14px 16px 0; padding: 14px; border-radius: 22px; background: linear-gradient(135deg, #46568A, #2C3558); color: #fff; display: grid; grid-template-columns: 84px 1fr; gap: 13px; align-items: center; position: relative; overflow: hidden; }
+.qr-card::after { content: ""; position: absolute; right: -40px; bottom: -60px; width: 150px; height: 150px; border-radius: 50%; border: 1px solid rgba(240,220,170,.25); }
+.qr { width: 84px; height: 84px; background: #fff; border-radius: 14px; padding: 7px; }
+.qr svg { width: 100%; height: 100%; display: block; }
+.qr-card b { display: block; font: 700 13.5px/1.2 var(--ui); }
+.qr-card small { display: block; margin-top: 3px; font: 400 10.5px/1.35 var(--ui); color: rgba(255,255,255,.75); }
+.qr-card .row { display: flex; gap: 6px; margin-top: 9px; }
+.mini-btn { display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 10px; border-radius: 10px; font: 600 10.5px/1 var(--ui); background: rgba(255,255,255,.14); color: #fff; }
+.mini-btn.gold { background: #F0DCAA; color: #2C3558; }
+.mini-btn .i { width: 13px; height: 13px; }
+.search { margin: 12px 16px 0; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 13px; border-radius: 14px; background: var(--surface); box-shadow: 0 1px 2px rgba(27,34,54,.05), 0 8px 18px -16px rgba(62,76,120,.45); font: 400 12px var(--ui); color: var(--muted); }
+.search .i { width: 16px; height: 16px; }
+.filter { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 10px 16px 0; }
+.filter::-webkit-scrollbar { display: none; }
+.filter span { flex: none; padding: 7px 11px; border-radius: 999px; font: 600 11px/1 var(--ui); color: var(--muted); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+.filter span.on { background: var(--ink); color: #fff; box-shadow: none; }
+.qs-lbl { margin: 16px 20px 7px; font: 700 10px/1 var(--ui); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); display: flex; justify-content: space-between; }
+.qs-lbl em { font-style: normal; letter-spacing: 0; text-transform: none; font-weight: 500; }
+.qs { margin: 0 16px 8px; padding: 11px; border-radius: 18px; background: var(--surface); box-shadow: 0 1px 2px rgba(27,34,54,.05), 0 10px 22px -18px rgba(62,76,120,.4); }
+.qs-row { display: flex; gap: 10px; align-items: center; }
+.qs .ico { width: 38px; height: 38px; border-radius: 12px; }
+.qs .ico .i { width: 18px; height: 18px; }
+.qs-t { flex: 1; min-width: 0; }
+.qs-t b { display: block; font: 600 12.5px/1.2 var(--ui); color: var(--ink); }
+.qs-t small { display: block; margin-top: 2px; font: 400 10.5px/1.3 var(--ui); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.qs-act { display: flex; gap: 5px; }
+.sq { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; background: var(--bg); color: var(--ink); }
+.sq .i { width: 16px; height: 16px; }
+.sq.wa { background: var(--wa); color: #fff; }
+.count { font: 600 9.5px/1 var(--ui); color: var(--lilac-ink); background: var(--lilac-soft); padding: 3px 6px; border-radius: 999px; margin-left: 4px; vertical-align: 1px; }
+.bubble { margin: 10px 0 0; padding: 10px 11px; border-radius: 14px 14px 14px 4px; background: #E8F6EC; font: 400 11px/1.45 var(--ui); color: #1d3a27; }
+.bubble u { color: #1a6b3f; text-decoration: none; font-weight: 600; }
+.qs-more { display: flex; gap: 6px; margin-top: 9px; }
+.qs-more span { display: inline-flex; gap: 5px; align-items: center; padding: 7px 9px; border-radius: 10px; background: var(--bg); font: 600 10.5px/1 var(--ui); color: var(--ink); }
+.qs-more .i { width: 13px; height: 13px; color: var(--lilac-ink); }
+.toast { position: sticky; bottom: 14px; z-index: 5; margin: 14px 16px 16px; padding: 11px 13px; border-radius: 14px; background: #1B2236; color: #fff; display: flex; align-items: center; gap: 9px; font: 500 11.5px/1.3 var(--ui); box-shadow: 0 16px 30px -16px rgba(0,0,0,.5); }
+.toast .i { width: 16px; height: 16px; color: #7FE0A8; }
+.toast em { margin-left: auto; font-style: normal; color: #F0DCAA; font-weight: 600; }
+
+/* ── Métricas (proposta) ───────────────────────────────────────────── */
+.mt-head { display: flex; justify-content: space-between; align-items: flex-end; padding: 4px 18px 0; }
+.mt-head small { display: block; font: 500 11px/1 var(--ui); color: var(--muted); }
+.mt-head b { display: block; margin-top: 5px; font: 800 22px/1 var(--display); letter-spacing: -.02em; color: var(--ink); }
+.mt-nav { display: flex; gap: 4px; }
+.mt-nav .ib { width: 32px; height: 32px; background: var(--surface); box-shadow: 0 1px 2px rgba(27,34,54,.06); }
+.mt-nav .ib .i { width: 15px; height: 15px; }
+.mt-hero { margin: 14px 16px 0; padding: 16px; border-radius: 22px; background: linear-gradient(140deg, #46568A, #2B3456); color: #fff; position: relative; overflow: hidden; }
+.mt-hero::after { content: ""; position: absolute; right: -50px; top: -50px; width: 170px; height: 170px; border-radius: 50%; border: 1px solid rgba(240,220,170,.28); box-shadow: 0 0 0 18px rgba(240,220,170,.05); }
+.mt-hero small { font: 500 11.5px/1 var(--ui); color: rgba(255,255,255,.78); }
+.mt-big { font: 700 54px/1 var(--ui); letter-spacing: -.03em; margin-top: 8px; }
+.mt-delta { display: inline-flex; gap: 4px; align-items: center; margin-top: 6px; padding: 4px 8px; border-radius: 999px; background: rgba(127,224,168,.16); color: #A6EEC4; font: 600 10.5px/1 var(--ui); }
+.mt-hero p { margin: 11px 0 0; font: 400 11.5px/1.45 var(--ui); color: rgba(255,255,255,.85); max-width: 230px; }
+.mt-hero p b { color: #F0DCAA; font-weight: 700; }
+.kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 9px 16px 0; }
+.kpi { padding: 11px 12px; border-radius: 16px; background: var(--surface); box-shadow: 0 1px 2px rgba(27,34,54,.05), 0 10px 20px -18px rgba(62,76,120,.45); }
+.kpi small { display: block; font: 500 10.5px/1.2 var(--ui); color: var(--muted); }
+.kpi b { display: block; margin-top: 6px; font: 700 21px/1 var(--ui); color: var(--ink); letter-spacing: -.02em; }
+.kpi em { display: block; margin-top: 4px; font: 600 10px/1 var(--ui); font-style: normal; color: #24865A; }
+.kpi em.neutral { color: var(--muted); font-weight: 500; }
+.mt-card { margin: 9px 16px 0; padding: 13px; border-radius: 18px; background: var(--surface); box-shadow: 0 1px 2px rgba(27,34,54,.05), 0 10px 22px -18px rgba(62,76,120,.4); }
+.mt-card h4 { margin: 0; font: 700 12.5px/1.2 var(--ui); color: var(--ink); display: flex; justify-content: space-between; align-items: center; }
+.mt-card h4 .tag { font: 600 9.5px/1 var(--ui); padding: 4px 7px; border-radius: 999px; background: var(--gold-soft); color: var(--gold-ink); }
+.mt-card > small { display: block; margin-top: 3px; font: 400 10.5px/1.3 var(--ui); color: var(--muted); }
+.heat { display: grid; grid-template-columns: 22px repeat(12, 1fr); gap: 3px; margin-top: 11px; align-items: center; }
+.heat span { aspect-ratio: 1; border-radius: 4px; }
+.heat i { font: 500 8.5px/1 var(--ui); color: var(--muted); font-style: normal; }
+.legend { display: flex; justify-content: flex-end; align-items: center; gap: 3px; margin-top: 8px; font: 500 9px/1 var(--ui); color: var(--muted); }
+.legend span { width: 10px; height: 10px; border-radius: 3px; }
+.bars { display: grid; gap: 8px; margin-top: 11px; }
+.bar { display: grid; grid-template-columns: 102px 1fr; gap: 8px; align-items: center; font: 500 10.5px/1.2 var(--ui); color: var(--ink); }
+.bar .track { display: flex; align-items: center; gap: 6px; }
+.bar .fill { height: 10px; border-radius: 0 4px 4px 0; background: var(--primary); }
+.bar .v { font: 600 10.5px/1 var(--ui); color: var(--ink); }
+.cols { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; align-items: end; height: 92px; margin-top: 12px; border-bottom: 1px solid var(--line); }
+.col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 4px; }
+.col .v { font: 600 9.5px/1 var(--ui); color: var(--ink); }
+.col .c { width: 20px; border-radius: 4px 4px 0 0; background: color-mix(in srgb, var(--primary) 32%, var(--surface)); }
+.col.peak .c { background: var(--primary); }
+.col-l { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 5px; text-align: center; font: 500 9.5px/1 var(--ui); color: var(--muted); }
+.funnel { display: grid; gap: 9px; margin-top: 11px; }
+.fn { font: 500 10.5px/1.2 var(--ui); color: var(--ink); }
+.fn .top { display: flex; justify-content: space-between; }
+.fn .top b { font-weight: 700; }
+.fn .meter { height: 8px; border-radius: 999px; background: var(--lilac-soft); margin-top: 5px; overflow: hidden; }
+.fn .meter span { display: block; height: 100%; border-radius: 999px; background: var(--lilac-ink); }
+.badges { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 11px; }
+.bdg { text-align: center; padding: 10px 4px 9px; border-radius: 14px; background: var(--bg); font: 600 9.5px/1.25 var(--ui); color: var(--ink); }
+.bdg .medal { width: 36px; height: 36px; margin: 0 auto 6px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 35% 30%, #FFF6DE, #EAD3A0 60%, #C9A15A); color: #6E521F; box-shadow: inset 0 0 0 1px rgba(110,82,31,.25), 0 6px 12px -8px #8A6A2E; }
+.bdg .medal .i { width: 17px; height: 17px; }
+.bdg.locked { color: var(--muted); }
+.bdg.locked .medal { background: var(--surface); color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); }
+.tip { margin: 9px 16px 0; padding: 12px 13px; border-radius: 18px; background: var(--lilac-soft); display: flex; gap: 10px; align-items: flex-start; font: 400 11px/1.45 var(--ui); color: var(--ink); }
+.tip .i { width: 18px; height: 18px; color: var(--lilac-ink); margin-top: 1px; }
+.tip b { font-weight: 700; color: var(--lilac-ink); }
+.dev { margin: 14px 16px 0; padding: 15px; border-radius: 22px; background: var(--surface); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 38%, var(--line)), 0 12px 26px -20px rgba(62,76,120,.4); position: relative; overflow: hidden; }
+.dev::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: linear-gradient(90deg, var(--lilac), var(--gold), var(--primary2)); }
+.dev-h { display: flex; gap: 10px; align-items: center; }
+.dev-h .ico { width: 38px; height: 38px; border-radius: 12px; background: var(--gold-soft); color: var(--gold-ink); }
+.dev-h b { display: block; font: 700 13px/1.2 var(--ui); color: var(--ink); }
+.dev-h small { display: block; margin-top: 2px; font: 400 10.5px/1.3 var(--ui); color: var(--muted); }
+.dev-a { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 12px; }
+.dev-a .btn { height: 40px; font-size: 12px; border-radius: 13px; }
+.dev-c { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 6px; text-align: center; font: 500 9.5px/1.2 var(--ui); color: var(--muted); word-break: break-all; }
+.mt-foot { margin: 12px 20px 22px; text-align: center; font: 400 10px/1.4 var(--ui); color: var(--muted); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+</style>
+</head>
+<body>
+
+<header class="page-head">
+  <div class="kicker">Odonto Coriolano · Portal do Paciente</div>
+  <h1>Prévias de estética</h1>
+  <p>Três direções completas para você comparar. Em cada uma: a <b>abertura</b> (a transição da primeira vez que o app abre), a <b>tela do paciente</b> e o <b>painel do dentista</b>. Os textos novos já estão aplicados. Dá para misturar: por exemplo, a paleta da direção 2 com o logo da direção 1.</p>
+  <div class="how">Role dentro dos celulares · use <b>Rever abertura</b> para repetir a animação <button class="replay-all" type="button" id="replayAll">Rever todas</button></div>
+</header>
+
+<section class="block" id="logos">
+  <div class="block-head">
+    <div>
+      <div class="block-num">Logo animado</div>
+      <h2 class="block-name" style="font-family:'Cormorant Garamond',serif;font-weight:500;font-size:38px">O dente da marca, redesenhado</h2>
+      <p class="block-desc">Mantive o desenho do dente da Odonto Coriolano (contorno, raízes e a linha ondulada da coroa) e refiz a construção: disco perolado com sombra suave, aro em fio dourado, a linha da coroa em ouro e um brilho que atravessa o disco de vez em quando. Na abertura, o contorno é desenhado em dourado e depois assenta na cor da marca.</p>
+    </div>
+  </div>
+  <div class="logos" id="logoRow"></div>
+</section>
+
+<div id="dirs"></div>
+
+<section class="block d2" id="extras-rapido">
+  <div class="block-head">
+    <div>
+      <div class="block-num">Painel do dentista · proposta</div>
+      <h2 class="block-name">Envio rápido, mais esperto</h2>
+      <p class="block-desc">Hoje é uma lista de rótulos com Copiar e WhatsApp. A proposta organiza por momento, aprende o que você mais envia e mostra a mensagem antes de mandar. Desenhado no estilo da direção 2, mas segue a direção que você escolher.</p>
+    </div>
+  </div>
+  <div class="ideas">
+    <div class="phone-wrap"><div class="phone-cap">Envio rápido</div><div class="phone"><div class="notch"></div><div class="screen" id="rapidoScreen"></div></div></div>
+    <ol class="idea-list" id="rapidoIdeas"></ol>
+  </div>
+</section>
+
+<section class="block d2" id="extras-metricas">
+  <div class="block-head">
+    <div>
+      <div class="block-num">Painel do dentista · proposta</div>
+      <h2 class="block-name">Métricas que contam a sua história</h2>
+      <p class="block-desc">Um lugar para olhar com calma, fora da cadeira: quanto você usou, o que mais envia, seu ritmo, quanto tempo poupou e, com o Supabase ligado, como os pacientes usam. No final, o contato direto com o desenvolvedor.</p>
+    </div>
+  </div>
+  <div class="ideas">
+    <div class="phone-wrap"><div class="phone-cap">Métricas · dados ilustrativos</div><div class="phone"><div class="notch"></div><div class="screen" id="metricasScreen"></div></div></div>
+    <ol class="idea-list" id="metricasIdeas"></ol>
+  </div>
+</section>
+
+<p class="closing">Os números das métricas são ilustrativos. Hoje o app só guarda no aparelho os eventos do próprio aparelho (sem dados de paciente); o que depende do celular do paciente, como “abriram o link”, só aparece com o Supabase ligado.</p>
+
+<script>
+/* ── Utilidades ────────────────────────────────────────────────────── */
+const IMG = location.protocol === 'file:' ? '../public/clinics/odonto-coriolano/' : '/clinics/odonto-coriolano/';
+let UID = 0;
+const ICONS = {
+  clip: '<rect x="8" y="2.5" width="8" height="4" rx="1.2"/><path d="M16 4.5h1.5a2 2 0 0 1 2 2V20a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2H8"/><path d="m9 14 2 2 4-4.5"/>',
+  waves: '<path d="M2.5 7c1.2 1 2.2 1.4 3.3 1.4 2.6 0 2.6-2.4 5.2-2.4s2.6 2.4 5.2 2.4c1.1 0 2.1-.4 3.3-1.4"/><path d="M2.5 12.5c1.2 1 2.2 1.4 3.3 1.4 2.6 0 2.6-2.4 5.2-2.4s2.6 2.4 5.2 2.4c1.1 0 2.1-.4 3.3-1.4"/><path d="M2.5 18c1.2 1 2.2 1.4 3.3 1.4 2.6 0 2.6-2.4 5.2-2.4s2.6 2.4 5.2 2.4c1.1 0 2.1-.4 3.3-1.4"/>',
+  brush: '<path d="M4 20.5 13.2 11.3"/><path d="m12 10.2 4.6-4.6a2 2 0 0 1 2.8 0l.9.9a2 2 0 0 1 0 2.8L15.7 14a2 2 0 0 1-2.8 0l-.9-.9a2 2 0 0 1 0-2.9Z"/><path d="M15.4 6.8l2 2M13.9 8.3l2 2"/>',
+  cal: '<rect x="3.5" y="4.5" width="17" height="16" rx="2.5"/><path d="M16 2.5v4M8 2.5v4M3.5 10h17"/><path d="m9.2 15 1.9 1.9 3.8-3.9"/>',
+  calp: '<rect x="3.5" y="4.5" width="17" height="16" rx="2.5"/><path d="M16 2.5v4M8 2.5v4M3.5 10h17"/>',
+  users: '<path d="M16 20v-1.5a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4V20"/><circle cx="9.5" cy="7.5" r="3.5"/><path d="M21 20v-1.5a4 4 0 0 0-3-3.9M15.5 4a3.5 3.5 0 0 1 0 7"/>',
+  chev: '<path d="m9.5 6 6 6-6 6"/>',
+  chevL: '<path d="m14.5 6-6 6 6 6"/>',
+  msg: '<path d="M20.5 11.6a8.4 8.4 0 0 1-12.4 7.4L3.5 20.5l1.6-4.4a8.4 8.4 0 1 1 15.4-4.5Z"/><path d="M9 9.2c.2 1.6 1.9 3.6 3.6 4.4.7.3 1.2.3 1.6-.1l.6-.7"/>',
+  out: '<path d="M9.5 20.5h-4a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2h4"/><path d="m15.5 16.5 4.5-4.5-4.5-4.5"/><path d="M20 12H9.5"/>',
+  copy: '<rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 8.5V6a2.5 2.5 0 0 0-2.5-2.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5"/>',
+  eye: '<path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/>',
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="m20.5 20.5-4.8-4.8"/>',
+  qr: '<rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1.2"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="1.2"/><rect x="3.5" y="14" width="6.5" height="6.5" rx="1.2"/><path d="M14 14h2.8v2.8H14zM20.5 14v.01M14 20.5h.01M17.5 17.5h3v3h-3z"/>',
+  share: '<path d="M4.5 12.5V19a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-6.5"/><path d="m16 6.5-4-4-4 4"/><path d="M12 2.5v13"/>',
+  spark: '<path d="M12 3.5l1.7 4.8 4.8 1.7-4.8 1.7L12 16.5l-1.7-4.8L5.5 10l4.8-1.7Z"/><path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7Z"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  check: '<path d="M20 6.5 9.5 17 4 11.5"/>',
+  mail: '<rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="m21.5 7-9.5 6L2.5 7"/>',
+  star: '<path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9Z"/>',
+  award: '<circle cx="12" cy="9" r="5.5"/><path d="M8.6 13.4 7.5 21.5l4.5-2.6 4.5 2.6-1.1-8.1"/>',
+  bulb: '<path d="M9.5 18h5M10.5 21.5h3"/><path d="M12 2.5a6.5 6.5 0 0 0-3.8 11.8c.6.5 1.3 1.3 1.3 2.2v1.5h5v-1.5c0-.9.7-1.7 1.3-2.2A6.5 6.5 0 0 0 12 2.5Z"/>',
+  phone: '<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
+  code: '<path d="m8.5 7-5 5 5 5M15.5 7l5 5-5 5"/>',
+  clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/>',
+  flame: '<path d="M12 21.5c3.6 0 6.5-2.6 6.5-6.3 0-3.9-3.3-6.3-4.2-10.7-2.6 1.9-3.8 4.4-3.6 7-1.1-.6-1.9-1.8-2.1-3.3-1.9 1.7-3.1 4-3.1 7 0 3.7 2.9 6.3 6.5 6.3Z"/>',
+  heart: '<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 7.5 2.8C19.5 15.4 12 20 12 20Z"/>',
+};
+const ic = (n, c = '') => `<svg class="i ${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n] || ''}</svg>`;
+const SB = `<div class="sb"><span>9:41</span><svg viewBox="0 0 64 12" fill="currentColor"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/><path d="M28 3.2a9 9 0 0 1 12 0l-1.4 1.5a7 7 0 0 0-9.2 0Zm2.8 3a5 5 0 0 1 6.4 0L34 9.5Z"/><rect x="44" y="1" width="18" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="1.2"/><rect x="46" y="3" width="13" height="6" rx="1.5"/></svg></div>`;
+
+function greeting() {
+  const h = new Date().getHours();
+  return h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
+}
+/* Horários reais da clínica: seg–sex 9h–19h, sáb 10h–14h. */
+function openStatus() {
+  const hours = {1: [9, 19], 2: [9, 19], 3: [9, 19], 4: [9, 19], 5: [9, 19], 6: [10, 14]};
+  const now = new Date();
+  const d = now.getDay();
+  const h = now.getHours() + now.getMinutes() / 60;
+  const today = hours[d];
+  if (today && h >= today[0] && h < today[1]) return {open: true, text: `Aberto agora · até ${today[1]}h`};
+  if (today && h < today[0]) return {open: false, text: `Abre hoje às ${today[0]}h`};
+  const names = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+  for (let k = 1; k <= 7; k++) {
+    const nd = (d + k) % 7;
+    if (hours[nd]) return {open: false, text: k === 1 ? `Fechado · abre amanhã às ${hours[nd][0]}h` : `Fechado · abre ${names[nd]} às ${hours[nd][0]}h`};
+  }
+  return {open: false, text: 'Fechado agora'};
+}
+function plusDays(n) {
+  const d = new Date();
+  d.setDate(d.getDate() + n);
+  const wd = d.toLocaleDateString('pt-BR', {weekday: 'short'}).replace('.', '');
+  const dm = d.toLocaleDateString('pt-BR', {day: '2-digit', month: 'short'}).replace('.', '').replace(' de ', '/');
+  return `${wd}, ${dm}`;
+}
+
+/* ── Logo ──────────────────────────────────────────────────────────── */
+const TOOTH = 'M32 22.8c-4.7 0-8.1-2.8-12.5-2.8-5.4 0-8.9 4.5-8.9 11.4 0 5.6 1.9 9.7 3.8 14.3 1.8 4.4 2.7 11.2 5.8 11.2 2.9 0 3.7-5.9 5.5-10.2 1.2-2.9 3.2-4.6 6.3-4.6s5.1 1.7 6.3 4.6c1.8 4.3 2.6 10.2 5.5 10.2 3.1 0 4-6.8 5.8-11.2 1.9-4.6 3.8-8.7 3.8-14.3 0-6.9-3.5-11.4-8.9-11.4-4.4 0-7.8 2.8-12.5 2.8Z';
+const WAVE = 'M17.2 23.6c3.8-2.3 7.6-.8 12.1 1.1 3.7 1.6 7.9 1.6 13.8-1.4';
+const ROOT_L = 'M16.2 30.8c0 5 1.3 8.8 2.9 12.8 1.2 3 1.9 6.6 2.8 8.3';
+const ROOT_R = 'M47.8 30.8c0 5-1.3 8.8-2.9 12.8-1.2 3-1.9 6.6-2.8 8.3';
+const SPARK = 'M0 -6C.5 -1.6 1.6 -.5 6 0 1.6 .5 .5 1.6 0 6 -.5 1.6 -1.6 .5 -6 0 -1.6 -.5 -.5 -1.6 0 -6Z';
+const GOLD_STOPS = '<stop offset="0" stop-color="#F7E8C4"/><stop offset=".36" stop-color="#CDA55F"/><stop offset=".6" stop-color="#9E7634"/><stop offset=".82" stop-color="#D9B878"/><stop offset="1" stop-color="#F2DFB2"/>';
+
+function logo(variant, extra = '') {
+  const u = 'L' + (++UID);
+  return `<svg class="lg lg-${variant} ${extra}" viewBox="0 0 120 120" role="img" aria-label="Logo Odonto Coriolano">
+    <defs>
+      <linearGradient id="${u}g" x1="18" y1="12" x2="102" y2="108" gradientUnits="userSpaceOnUse">${GOLD_STOPS}</linearGradient>
+      <linearGradient id="${u}gt" x1="12" y1="16" x2="52" y2="30" gradientUnits="userSpaceOnUse">${GOLD_STOPS}</linearGradient>
+      <linearGradient id="${u}gd" x1="10" y1="18" x2="54" y2="58" gradientUnits="userSpaceOnUse">${GOLD_STOPS}</linearGradient>
+      <radialGradient id="${u}p" cx="40%" cy="32%" r="74%"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".62" stop-color="#FCFAF6"/><stop offset="1" stop-color="#EEE7DC"/></radialGradient>
+      <radialGradient id="${u}a" cx="50%" cy="50%" r="50%"><stop offset="0" style="stop-color:var(--lilac);stop-opacity:.34"/><stop offset=".55" style="stop-color:var(--lilac);stop-opacity:.12"/><stop offset="1" style="stop-color:var(--lilac);stop-opacity:0"/></radialGradient>
+      <linearGradient id="${u}s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/><stop offset=".5" stop-color="#FFF7E2" stop-opacity=".95"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+      <clipPath id="${u}c"><circle cx="60" cy="60" r="38"/></clipPath>
+      <filter id="${u}f" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="5" stdDeviation="5" style="flood-color:var(--shadow-ink)" flood-opacity=".2"/></filter>
+    </defs>
+    <circle class="lg-aura" cx="60" cy="60" r="59" fill="url(#${u}a)"/>
+    <circle class="lg-ring2" cx="60" cy="60" r="51.5" fill="none" stroke="url(#${u}g)" stroke-width=".55" opacity=".6" pathLength="1" transform="rotate(-90 60 60)"/>
+    <circle class="lg-ring" cx="60" cy="60" r="45" fill="none" stroke="url(#${u}g)" stroke-width="1.05" pathLength="1" transform="rotate(-90 60 60)"/>
+    <circle class="lg-comet" cx="60" cy="60" r="45" fill="none" stroke="#F6E3B4" stroke-width="2.3" stroke-linecap="round" pathLength="100" stroke-dasharray="6 94"/>
+    <g class="lg-orbit"><circle class="lg-sat" cx="60" cy="8.5" r="1.9" fill="url(#${u}g)"/></g>
+    <g class="lg-float">
+      <circle class="lg-disc" cx="60" cy="60" r="38" fill="url(#${u}p)" filter="url(#${u}f)"/>
+      <g transform="translate(60 60.6) scale(1.03) translate(-32 -38.6)">
+        <g class="t-ink" fill="none" style="stroke:var(--logo-ink)" stroke-linecap="round" stroke-linejoin="round">
+          <path d="${TOOTH}" stroke-width="2.75"/>
+          <path d="${ROOT_L}" stroke-width="1.3" opacity=".32"/>
+          <path d="${ROOT_R}" stroke-width="1.3" opacity=".32"/>
+        </g>
+        <path class="t-wave" d="${WAVE}" fill="none" stroke="url(#${u}gt)" stroke-width="2.2" stroke-linecap="round" pathLength="1"/>
+        <g class="t-gold" fill="none" stroke="url(#${u}gd)" stroke-linecap="round" stroke-linejoin="round"><path d="${TOOTH}" stroke-width="2.75" pathLength="1"/></g>
+      </g>
+      <g clip-path="url(#${u}c)"><g transform="rotate(22 60 60)"><rect class="lg-shine" x="-28" y="-20" width="30" height="160" fill="url(#${u}s)"/></g></g>
+    </g>
+    <g transform="translate(85 32)"><path class="lg-spark" d="${SPARK}" fill="url(#${u}g)"/></g>
+    <g transform="translate(34 88) scale(.6)"><path class="lg-spark lg-spark2" d="${SPARK}" fill="url(#${u}g)"/></g>
+  </svg>`;
+}
+
+/* ── Direções ──────────────────────────────────────────────────────── */
+const DIRS = [
+  {
+    id: 'd1', num: '01', name: 'Ateliê', tag: 'Marfim, ameixa e ouro', variant: 'bezel', layout: 'list',
+    desc: 'Editorial e luxuoso, no clima de uma clínica de estética de alto padrão. Títulos em serifa clássica, botões em ameixa profunda com filete dourado, lilás nos ícones e ouro só em fios finos. O cartão de roteiros prontos vira uma peça escura e elegante, impossível de confundir com os passos.',
+    fonts: 'Cormorant Garamond + Inter',
+    logoTitle: 'Bisel dourado',
+    logoText: 'Um arco de luz dourada percorre o aro devagar, como o bisel de um relógio fino. Um brilho atravessa o disco a cada 9 s.',
+    sw: [['#FAF7F2', 'fundo'], ['#3B3054', 'botões'], ['#8C79C4', 'lilás'], ['#B8934F', 'ouro'], ['#1E8A55', 'WhatsApp']],
+  },
+  {
+    id: 'd2', num: '02', name: 'Ardósia', tag: 'O azul da marca, lavanda e ouro', variant: 'pearl', layout: 'bento', rec: true,
+    desc: 'Evolução moderna da identidade atual: mantém o azul-ardósia do logo da clínica, usa lavanda nos destaques e reserva o ouro para o logo e pequenos detalhes. Cartões em grade (bento) com sombras macias, tipografia contemporânea e o cartão principal em azul profundo. A abertura é escura e dourada, a mais impactante das três.',
+    fonts: 'Plus Jakarta Sans + Quicksand (nome da clínica)',
+    logoTitle: 'Pérola',
+    logoText: 'O dourado do aro gira devagar e um pequeno satélite de ouro orbita o disco perolado. Muito discreto, sempre vivo.',
+    sw: [['#F4F6FB', 'fundo'], ['#3E4C78', 'botões'], ['#8E7DDF', 'lavanda'], ['#C2A060', 'ouro'], ['#21A35C', 'WhatsApp']],
+  },
+  {
+    id: 'd3', num: '03', name: 'Brisa', tag: 'Branco-gelo, verde-petróleo e lilás', variant: 'aurav', layout: 'list',
+    desc: 'Fresca e acolhedora, com cara de boutique contemporânea. Botões em verde-petróleo (a cor clássica de limpeza e confiança na odontologia), lilás nos detalhes e serifa macia com itálico nos títulos. Cantos bem arredondados e muito respiro.',
+    fonts: 'Fraunces + DM Sans',
+    logoTitle: 'Aura',
+    logoText: 'Um halo lilás respira atrás do disco e dois brilhos dourados se alternam. O mais suave e acolhedor.',
+    sw: [['#F5F8F7', 'fundo'], ['#1F5A61', 'botões'], ['#9883D5', 'lilás'], ['#BD9A5C', 'ouro'], ['#1F9D5B', 'WhatsApp']],
+  },
+];
+
+const CARDS = [
+  {t: 'Depois do procedimento', s: 'Cuidados do primeiro dia à recuperação, com checklist', i: 'clip', tone: 'mint'},
+  {t: 'Relaxar a mandíbula', s: 'Pausas guiadas de 2 a 10 min para aliviar a tensão', i: 'waves', tone: 'lilac'},
+  {t: 'Escovação guiada', s: 'Timer de 2 min, fio dental, placa e alinhadores', i: 'brush', tone: 'sky'},
+  {t: 'Primeira consulta', s: 'O que levar, como chegar e uma respiração para a espera', i: 'cal', tone: 'gold'},
+];
+
+function card(c, k, cls = '') {
+  return `<a class="card t-${c.tone} ${cls} rise" style="--i:${4 + k}"><span class="ico">${ic(c.i)}</span><span class="ct"><span class="card-t">${c.t}</span><span class="card-d">${c.s}</span></span>${ic('chev', 'chev')}</a>`;
+}
+
+function homeScreen(d) {
+  const st = openStatus();
+  const list = d.layout === 'bento'
+    ? `<div class="bento">${card(CARDS[0], 0, 'wide feat')}${card(CARDS[1], 1, 'half')}${card(CARDS[2], 2, 'half')}${card(CARDS[3], 3, 'wide')}</div>`
+    : `<div class="cards">${CARDS.map((c, k) => card(c, k, k === 0 && d.id === 'd3' ? 'feat' : '')).join('')}</div>`;
+  return `<div class="scroll">
+    ${SB}
+    <span class="top-chip rise" style="--i:0">${ic('phone')}Instalar</span>
+    <section class="hero">
+      <div class="lg-host idle">${logo(d.variant)}</div>
+      <div class="brand rise" style="--i:0">Odonto Coriolano</div>
+      <div class="place rise" style="--i:1">Vila Romana · São Paulo</div>
+      <div class="greet rise" style="--i:2">${greeting()}</div>
+      <h1 class="h1 rise" style="--i:2">Como podemos <em>cuidar</em> de você hoje?</h1>
+      <div class="open ${st.open ? '' : 'closed'} rise" style="--i:3"><span class="dot"></span>${st.text}</div>
+    </section>
+    <div class="lbl rise" style="--i:3">Para você</div>
+    ${list}
+    <a class="team rise" style="--i:8"><span class="avs"><img src="${IMG}dra-ana-paula.jpg" alt=""><img src="${IMG}dra-maria-amalia.jpg" alt=""><img src="${IMG}dra-juliana.jpg" alt=""></span><span class="ct"><span class="card-t">Conheça a clínica</span><span class="card-d">Nossas dentistas, tratamentos e fotos</span></span>${ic('chev', 'chev')}</a>
+    <div class="foot">
+      <a class="btn btn-primary">${ic('calp')}Agendar</a>
+      <a class="btn btn-wa">${ic('msg')}WhatsApp</a>
+    </div>
+  </div>`;
+}
+
+function splashLayer(d) {
+  return `<div class="splash">
+    <div class="sp-logo"><div class="lg-host">${logo(d.variant)}</div></div>
+    <div class="sp-word">${d.id === 'd1' ? 'Odonto Coriolano' : 'Odonto Coriolano'}</div>
+    <div class="sp-tag">Portal do Paciente</div>
+  </div>`;
+}
+
+const PRESETS = [
+  {n: 'Pós-extração', s: '3 cuidados · retorno 7 dias', i: 'clip', on: true},
+  {n: 'Bruxismo', s: '3 cuidados', i: 'moon'},
+  {n: 'Pós-implante', s: '2 cuidados', i: 'clip'},
+  {n: 'Higiene em dia', s: '3 cuidados', i: 'brush'},
+  {n: 'Primeira consulta', s: '2 cuidados', i: 'cal'},
+];
+
+function panelScreen(d) {
+  return `<div class="scroll">
+    ${SB}
+    <div class="pn-top"><span class="ib">${ic('chevL')}</span><span>Painel da clínica</span><span class="ib">${ic('out')}</span></div>
+    <div class="pn-hello"><div class="mini">${logo(d.variant, 'lg-mini')}</div><div><div class="pn-h">${greeting()}, Dra. Maria Amália</div><div class="pn-s"><b>3 roteiros</b> enviados esta semana</div></div></div>
+    <div class="tabs" data-tabs><span class="tab-ind"></span><button class="on">Roteiro</button><button>Envio rápido</button><button>Métricas</button></div>
+    <div class="presets">
+      <div class="pr-head"><span>${ic('spark')}Roteiros prontos</span><small>toque para preencher</small></div>
+      <div class="pr-row">
+        ${PRESETS.map(p => `<div class="pr ${p.on ? 'on' : ''}">${ic(p.i)}<b>${p.n}</b><small>${p.s}</small></div>`).join('')}
+        <div class="pr add">${ic('plus')}<b>Salvar o atual como modelo</b></div>
+      </div>
+    </div>
+    <div class="or">ou ajuste do seu jeito</div>
+    <div class="step">
+      <div class="st-head"><span class="num">1</span><div><b>O que foi feito hoje?</b><small>Os cuidados certos entram sozinhos</small></div><span class="done-tag">${ic('check')}ok</span></div>
+      <div class="chips"><span class="chip on">${ic('check')}Extração / siso</span><span class="chip">Implante</span><span class="chip">Canal</span><span class="chip">Gengiva</span><span class="chip">Nenhum</span></div>
+      <div class="seg"><span class="on">Hoje</span><span>2 a 3 dias</span><span>1 semana</span></div>
+      <div class="suggest"><span>${ic('spark')}Costuma acompanhar a extração</span><span class="sg">+ Antes de dormir</span><span class="sg">+ Retorno em 7 dias</span></div>
+    </div>
+    <div class="step">
+      <div class="st-head"><span class="num">2</span><div><b>Para fazer em casa</b><small>Pausas de alívio e higiene</small></div></div>
+      <div class="chips"><span class="chip on">${ic('check')}Soltar a mandíbula · 3 min</span><span class="chip on">${ic('check')}Fio dental</span><span class="chip">Antes de dormir · 10 min</span><span class="chip">Escovação 2 min</span><span class="chip">Placa de bruxismo</span></div>
+    </div>
+    <div class="step">
+      <div class="st-head"><span class="num">3</span><div><b>Retorno e recado</b><small>Opcional · aparece no topo da tela do paciente</small></div></div>
+      <div class="chips"><span class="chip on">${ic('check')}Em 7 dias · ${plusDays(7)}</span><span class="chip">15 dias</span><span class="chip">30 dias</span><span class="chip">Outra data</span></div>
+      <div class="chips"><span class="chip">+ Retirada de pontos</span><span class="chip">+ Evite alimentos duros</span><span class="chip">+ Escrever recado</span></div>
+    </div>
+    <div class="sendbar">
+      <div class="sum"><b>3 cuidados · retorno ${plusDays(7).split(', ')[1]}</b><small>Assinado por Dra. Maria Amália</small></div>
+      <span class="ib soft" title="Ver como o paciente vê">${ic('eye')}</span>
+      <a class="btn btn-wa sm">${ic('msg')}Enviar</a>
+    </div>
+  </div>`;
+}
+
+function phone(cls, inner, cap, btn) {
+  return `<div class="phone-wrap"><div class="phone-cap">${cap}${btn ? `<button type="button" data-replay>${btn}</button>` : ''}</div><div class="phone ${cls}"><div class="notch"></div><div class="screen">${inner}</div></div></div>`;
+}
+
+function renderDirs() {
+  const host = document.getElementById('dirs');
+  host.innerHTML = DIRS.map(d => `
+    <section class="block ${d.id}" id="${d.id}">
+      <div class="block-head">
+        <div>
+          <div class="block-num">Direção ${d.num}${d.rec ? '<span class="badge-rec">Minha recomendação</span>' : ''}</div>
+          <h2 class="block-name">${d.name}</h2>
+          <p class="block-tag">${d.tag}</p>
+          <p class="block-desc">${d.desc}</p>
+        </div>
+        <div class="spec">
+          <div class="swatches">${d.sw.map(([c, l]) => `<div class="sw"><i style="background:${c}"></i>${l}</div>`).join('')}</div>
+          <div class="spec-line"><b>Tipografia:</b> ${d.fonts}</div>
+          <div class="spec-line"><b>Logo:</b> ${d.logoTitle}</div>
+        </div>
+      </div>
+      <div class="phones">
+        ${phone('phone-splash', homeScreen(d) + splashLayer(d), 'Abertura', '↻ Rever abertura')}
+        ${phone('', homeScreen(d), 'Paciente')}
+        ${phone('', panelScreen(d), 'Dentista')}
+      </div>
+    </section>`).join('');
+
+  document.getElementById('logoRow').innerHTML = DIRS.map(d => `
+    <div class="logo-card ${d.id}">
+      <div class="lg-host idle" data-logo>${logo(d.variant)}</div>
+      <h3>${d.num} · ${d.logoTitle}</h3>
+      <p>${d.logoText}</p>
+      <button type="button" data-draw>↻ Ver o desenho</button>
+    </div>`).join('');
+}
+
+/* ── Envio rápido (proposta) ───────────────────────────────────────── */
+function qrSvg() {
+  const N = 25, cells = [];
+  let seed = 7;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const finder = (x, y) => (x >= 0 && x < 7 && y >= 0 && y < 7);
+  const inFinder = (x, y) => finder(x, y) || finder(x - (N - 7), y) || finder(x, y - (N - 7));
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    if (inFinder(x, y)) continue;
+    if ((x === 7 || y === 7 || x === N - 8 || y === N - 8) && (x < 8 || y < 8) && (x < 8 && y < 8 || x > N - 9 && y < 8 || x < 8 && y > N - 9)) continue;
+    if (rnd() > .52) cells.push(`<rect x="${x}" y="${y}" width="1" height="1"/>`);
+  }
+  const f = (x, y) => `<rect x="${x}" y="${y}" width="7" height="7" rx="1.6"/><rect x="${x + 1}" y="${y + 1}" width="5" height="5" rx="1.1" fill="#fff"/><rect x="${x + 2}" y="${y + 2}" width="3" height="3" rx=".8"/>`;
+  return `<svg viewBox="0 0 ${N} ${N}" fill="#1B2236" shape-rendering="crispEdges">${cells.join('')}<g shape-rendering="geometricPrecision">${f(0, 0)}${f(N - 7, 0)}${f(0, N - 7)}</g></svg>`;
+}
+
+function rapidoScreen() {
+  const row = (o) => `<div class="qs"><div class="qs-row"><span class="ico t-${o.tone}">${ic(o.i)}</span><div class="qs-t"><b>${o.t}${o.c ? `<span class="count">${o.c}×</span>` : ''}</b><small>${o.s}</small></div><div class="qs-act"><span class="sq">${ic('copy')}</span><span class="sq wa">${ic('msg')}</span></div></div>${o.open ? `
+    <div class="bubble">Olá! Aqui estão os cuidados para as primeiras horas após a sua extração. Marque cada item conforme for fazendo: <u>odontoguia.app/coriolano/pos-op</u><br><br>Qualquer dúvida, é só responder. — Odonto Coriolano</div>
+    <div class="qs-more"><span>${ic('eye')}Ver como paciente</span><span>${ic('share')}Compartilhar</span><span>✎ Editar</span></div>` : ''}</div>`;
+  return `<div class="scroll">
+    ${SB}
+    <div class="x-title"><h2>Envio rápido</h2><p>Uma orientação, um toque. Para roteiros completos, use a aba Roteiro.</p></div>
+    <div class="qr-card"><div class="qr">${qrSvg()}</div><div><b>Portal na recepção</b><small>Mostre o QR e o paciente abre o app na hora, sem digitar nada.</small><div class="row"><span class="mini-btn gold">${ic('qr')}Tela cheia</span><span class="mini-btn">${ic('copy')}Link</span></div></div></div>
+    <div class="search">${ic('search')}Buscar orientação…</div>
+    <div class="filter"><span class="on">Todos</span><span>Após procedimento</span><span>Bem-estar</span><span>Rotina</span><span>Clínica</span></div>
+    <div class="qs-lbl">Mais enviados <em>aprende com o seu uso</em></div>
+    ${row({t: 'Pós-extração / siso', s: 'Cuidados das primeiras horas, com checklist', i: 'clip', tone: 'mint', c: 12, open: true})}
+    ${row({t: 'Soltar a mandíbula', s: 'Pausa guiada de 3 min para o bruxismo', i: 'waves', tone: 'lilac', c: 8})}
+    <div class="qs-lbl">Após procedimento</div>
+    ${row({t: 'Pós-implante', s: 'Passo a passo dia a dia', i: 'clip', tone: 'mint'})}
+    ${row({t: 'Pós-canal', s: 'O que é normal sentir e quando chamar', i: 'clip', tone: 'mint'})}
+    <div class="qs-lbl">Clínica</div>
+    ${row({t: 'Pedir avaliação no Google', s: 'Mensagem curta e gentil, leva 1 minuto', i: 'star', tone: 'gold', c: 4})}
+    ${row({t: 'Conheça a clínica', s: 'Equipe, tratamentos, fotos e endereço', i: 'users', tone: 'sky'})}
+    <div class="toast">${ic('check')}Enviado · Pós-extração<em>há 2 min</em></div>
+  </div>`;
+}
+
+const RAPIDO_IDEAS = [
+  ['QR da recepção em tela cheia', 'O paciente aponta a câmera na recepção ou na cadeira e o portal abre na hora. Ideal para quem não quer passar o número.'],
+  ['Organizado por momento + busca', 'Após procedimento, Bem-estar, Rotina e Clínica, com filtro no topo e busca por palavra (“siso”, “placa”).'],
+  ['“Mais enviados” no topo', 'O painel aprende o que você usa e sobe os favoritos, com um contador discreto.'],
+  ['Prévia da mensagem antes de mandar', 'Toque no item para ver o texto como balão de WhatsApp, editar uma palavra ou abrir a tela como o paciente vê.'],
+  ['Compartilhar pelo menu do celular', 'Além do WhatsApp: SMS, e-mail, Telegram, o que o celular oferecer.'],
+  ['Aviso “Enviado há 2 min”', 'Evita mandar a mesma orientação duas vezes quando a sala está corrida.'],
+  ['Opcional: número sem salvar', 'Digitar o celular do paciente para abrir o WhatsApp direto na conversa dele, sem guardar nada no app.'],
+];
+
+/* ── Métricas (proposta) ───────────────────────────────────────────── */
+function metricasScreen() {
+  let seed = 11;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const HEAT = ['#EFEDF9', '#D8D1F5', '#B6A9EC', '#8E7DDF', '#5E4CB8'];
+  const days = ['Seg', '', 'Qua', '', 'Sex', ''];
+  let heat = '';
+  for (let r = 0; r < 6; r++) {
+    heat += `<i>${days[r]}</i>`;
+    for (let c = 0; c < 12; c++) {
+      const bias = c / 11;
+      let v = rnd() * (0.6 + bias);
+      if (r === 5) v *= 0.45;
+      const lvl = v < .28 ? 0 : v < .55 ? 1 : v < .8 ? 2 : v < 1.05 ? 3 : 4;
+      heat += `<span style="background:${HEAT[lvl]}" title="${lvl === 0 ? 'Sem envios' : lvl + (lvl === 1 ? ' envio' : ' envios')}"></span>`;
+    }
+  }
+  const TOP = [['Pós-extração', 7], ['Soltar a mandíbula', 6], ['Escovação guiada', 4], ['Pós-implante', 3], ['Primeira consulta', 3]];
+  const max = 7;
+  const WEEK = [['Seg', 3], ['Ter', 4], ['Qua', 7], ['Qui', 5], ['Sex', 3], ['Sáb', 1]];
+  return `<div class="scroll">
+    ${SB}
+    <div class="mt-head"><div><small>Seu uso do OdontoGuia</small><b>Dezembro</b></div><div class="mt-nav"><span class="ib">${ic('chevL')}</span><span class="ib">${ic('chev')}</span></div></div>
+    <div class="mt-hero">
+      <small>Pacientes orientados neste mês</small>
+      <div class="mt-big">23</div>
+      <span class="mt-delta">▲ 6 a mais que em novembro</span>
+      <p>Cerca de <b>1h30</b> de explicações que você não precisou repetir na cadeira.</p>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><small>Roteiros enviados</small><b>15</b><em>▲ 4 vs. novembro</em></div>
+      <div class="kpi"><small>Envios rápidos</small><b>8</b><em>▲ 2 vs. novembro</em></div>
+      <div class="kpi"><small>Dias com uso</small><b>11</b><em class="neutral">de 20 dias úteis</em></div>
+      <div class="kpi"><small>Avaliações pedidas</small><b>4</b><em>▲ 1 vs. novembro</em></div>
+    </div>
+    <div class="mt-card"><h4>Seu ritmo</h4><small>Envios por dia nas últimas 12 semanas</small>
+      <div class="heat">${heat}</div>
+      <div class="legend">menos <span style="background:${HEAT[0]}"></span><span style="background:${HEAT[1]}"></span><span style="background:${HEAT[2]}"></span><span style="background:${HEAT[3]}"></span><span style="background:${HEAT[4]}"></span> mais</div>
+    </div>
+    <div class="mt-card"><h4>O que você mais envia</h4><small>Roteiros e envios rápidos somados</small>
+      <div class="bars">${TOP.map(([n, v]) => `<div class="bar" title="${n}: ${v} envios"><span>${n}</span><span class="track"><span class="fill" style="width:${(v / max) * 100}%"></span><span class="v">${v}</span></span></div>`).join('')}</div>
+    </div>
+    <div class="mt-card"><h4>Quando você mais envia</h4><small>Pico às quartas, entre 14h e 16h</small>
+      <div class="cols">${WEEK.map(([n, v]) => `<div class="col ${v === 7 ? 'peak' : ''}" title="${n}: ${v} envios"><span class="v">${v}</span><span class="c" style="height:${(v / 7) * 66}px"></span></div>`).join('')}</div>
+      <div class="col-l">${WEEK.map(([n]) => `<span>${n}</span>`).join('')}</div>
+    </div>
+    <div class="mt-card"><h4>Como os pacientes usam <span class="tag">com Supabase</span></h4><small>Dos 23 links enviados neste mês</small>
+      <div class="funnel">
+        <div class="fn"><div class="top"><span>Abriram o link</span><b>19 · 83%</b></div><div class="meter"><span style="width:83%"></span></div></div>
+        <div class="fn"><div class="top"><span>Fizeram uma pausa guiada</span><b>11 · 48%</b></div><div class="meter"><span style="width:48%"></span></div></div>
+        <div class="fn"><div class="top"><span>Marcaram o checklist até o fim</span><b>8 · 35%</b></div><div class="meter"><span style="width:35%"></span></div></div>
+      </div>
+    </div>
+    <div class="mt-card"><h4>Conquistas</h4>
+      <div class="badges">
+        <div class="bdg"><div class="medal">${ic('heart')}</div>Primeiro roteiro</div>
+        <div class="bdg"><div class="medal">${ic('award')}</div>10 roteiros no mês</div>
+        <div class="bdg locked"><div class="medal">${ic('flame')}</div>4 semanas seguidas<br><span style="font-weight:500">faltam 2</span></div>
+      </div>
+    </div>
+    <div class="tip">${ic('bulb')}<div><b>Dica do mês.</b> Você ainda não enviou o guia de <b>alinhadores</b>. Pacientes com alinhador costumam descuidar da higiene da placa: vale incluir no próximo roteiro.</div></div>
+    <div class="dev">
+      <div class="dev-h"><span class="ico">${ic('code')}</span><div><b>Precisa de ajuda ou teve uma ideia?</b><small>Fale direto com o desenvolvedor do app.</small></div></div>
+      <div class="dev-a"><a class="btn btn-line" href="mailto:danilomazzoni@gmail.com">${ic('mail')}E-mail</a><a class="btn btn-wa" href="https://wa.me/5514998744998" target="_blank" rel="noopener">${ic('msg')}WhatsApp</a></div>
+      <div class="dev-c"><span>danilomazzoni@gmail.com</span><span>+55 (14) 99874-4998</span></div>
+    </div>
+    <p class="mt-foot">Dados ilustrativos nesta prévia. Nenhum dado de paciente é coletado.</p>
+  </div>`;
+}
+
+const METRICAS_IDEAS = [
+  ['Número herói do mês', 'Pacientes orientados, com a comparação ao mês anterior e o tempo de explicação poupado (cerca de 4 min por orientação).'],
+  ['Quatro indicadores', 'Roteiros, envios rápidos, dias com uso e avaliações pedidas, cada um com a variação do mês.'],
+  ['Mapa do seu ritmo', 'Calendário das últimas 12 semanas, no estilo “dias ativos”, para ver a constância de um relance.'],
+  ['O que você mais envia', 'Ranking de procedimentos, pausas e guias. Ajuda a decidir quais roteiros prontos manter.'],
+  ['Dia e horário de pico', '“Você costuma enviar às quartas, entre 14h e 16h.”'],
+  ['Como os pacientes usam', 'Abriram, praticaram e concluíram. Precisa do Supabase ligado (os dados vêm do celular do paciente, sempre anônimos).'],
+  ['Conquistas discretas', 'Medalhas em dourado: primeiro roteiro, 10 no mês, semanas seguidas. Um incentivo leve, sem gamificação exagerada.'],
+  ['Dica do mês', 'Uma sugestão com base no que ainda não foi usado, como o guia de alinhadores.'],
+  ['Contato com o desenvolvedor', 'Cartão no final com e-mail e WhatsApp, abrindo direto no app certo.'],
+];
+
+/* ── Montagem e animação ───────────────────────────────────────────── */
+renderDirs();
+document.getElementById('rapidoScreen').innerHTML = rapidoScreen();
+document.getElementById('metricasScreen').innerHTML = metricasScreen();
+const ideaHtml = list => list.map(([t, s], k) => `<li><span class="n">${k + 1}</span><div><b>${t}</b><span>${s}</span></div></li>`).join('');
+document.getElementById('rapidoIdeas').innerHTML = ideaHtml(RAPIDO_IDEAS);
+document.getElementById('metricasIdeas').innerHTML = ideaHtml(METRICAS_IDEAS);
+
+/* Abas com indicador deslizante (só a pílula se move nesta prévia). */
+document.querySelectorAll('[data-tabs]').forEach(t => {
+  const btns = [...t.querySelectorAll('button')];
+  const ind = t.querySelector('.tab-ind');
+  btns.forEach((b, k) => b.addEventListener('click', () => {
+    btns.forEach(x => x.classList.toggle('on', x === b));
+    ind.style.transform = `translateX(${k * 100}%)`;
+  }));
+});
+
+function playSplash(ph) {
+  const scroll = ph.querySelector('.scroll');
+  scroll.scrollTop = 0;
+  ph.classList.remove('play', 'done');
+  const host = ph.querySelector('.sp-logo .lg-host');
+  host.classList.remove('drawing');
+  const sp = ph.querySelector('.sp-logo');
+  sp.style.transform = 'none';
+  void ph.offsetWidth;
+  const a = sp.getBoundingClientRect();
+  const b = ph.querySelector('.hero .lg-host').getBoundingClientRect();
+  sp.style.removeProperty('transform');
+  sp.style.setProperty('--dx', `${(b.left + b.width / 2) - (a.left + a.width / 2)}px`);
+  sp.style.setProperty('--dy', `${(b.top + b.height / 2) - (a.top + a.height / 2)}px`);
+  sp.style.setProperty('--s', `${b.width / a.width}`);
+  void ph.offsetWidth;
+  host.classList.add('drawing');
+  ph.classList.add('play');
+  clearTimeout(ph._t);
+  ph._t = setTimeout(() => ph.classList.add('done'), 3900);
+}
+
+function drawLogo(host) {
+  host.classList.remove('idle', 'drawing');
+  void host.offsetWidth;
+  host.classList.add('drawing');
+  clearTimeout(host._t);
+  host._t = setTimeout(() => { host.classList.remove('drawing'); host.classList.add('idle'); }, 3000);
+}
+
+const splashPhones = [...document.querySelectorAll('.phone-splash')];
+document.querySelectorAll('[data-replay]').forEach(btn => btn.addEventListener('click', () => playSplash(btn.closest('.phone-wrap').querySelector('.phone-splash'))));
+document.querySelectorAll('[data-draw]').forEach(btn => btn.addEventListener('click', () => drawLogo(btn.closest('.logo-card').querySelector('[data-logo]'))));
+document.getElementById('replayAll').addEventListener('click', () => splashPhones.forEach(playSplash));
+
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting && !e.target._played) { e.target._played = true; playSplash(e.target); }
+  });
+}, {threshold: .55});
+splashPhones.forEach(p => io.observe(p));
+
+const io2 = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting && !e.target._drawn) { e.target._drawn = true; drawLogo(e.target); }
+  });
+}, {threshold: .6});
+document.querySelectorAll('[data-logo]').forEach(l => io2.observe(l));
+</script>
+</body>
+</html>

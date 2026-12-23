@@ -87,6 +87,30 @@ aparelho e aparecem em `/:slug/clinica` como “Métricas locais (demo)”. Para
 
 O resumo mensal por clínica está na view `aberturas_por_mes` (consulte com a service role ou no SQL editor).
 
+## Acesso ao painel da clínica (senha no servidor)
+
+O painel `/:slug/clinica` pede senha, conferida pela função `api/clinic-auth.js` (na Vercel) ou pelo
+servidor de desenvolvimento. **Nenhuma senha fica no código do app nem no git**: o servidor guarda só
+hashes scrypt em `CLINIC_PASSWORDS` e assina as sessões com `CLINIC_AUTH_SECRET`. O aparelho guarda
+apenas o token assinado, revalidado a cada abertura; trocar uma senha encerra as sessões abertas dela.
+Após 8 erros seguidos, o mesmo IP espera 15 minutos.
+
+- Em `src/data/clinics.ts`, marque `loginEquipe: true` (senha compartilhada da recepção) e/ou
+  `login: true` nos profissionais que terão senha própria.
+- Crie ou troque cada senha (ela é pedida sem aparecer na tela e só o hash vai para o `.env`):
+
+```powershell
+npm.cmd run clinic:password -- odonto-coriolano equipe
+```
+
+```powershell
+npm.cmd run clinic:password -- odonto-coriolano ana-paula
+```
+
+- Na Vercel, copie `CLINIC_PASSWORDS` (o script imprime o valor) e `CLINIC_AUTH_SECRET` (do `.env`)
+  para Settings → Environment Variables e refaça o deploy.
+- Clínicas de demonstração usam `senhaDemo` (pública, exibida na tela) e não passam pelo servidor.
+
 ## Deploy (Vercel)
 
 Importe o repositório na Vercel (framework Vite, build `npm run build`, saída `dist`).

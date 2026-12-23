@@ -4,10 +4,9 @@ import {clinicCroLine, clinicLine, findClinicMember, type Clinic} from '../data/
 import {ClinicMark, HeroMark} from './svg.tsx'
 import {buttonClass, STROKE} from './ui.tsx'
 
-export type ClinicSession = {
-  role: 'member' | 'team'
-  memberId?: string
-}
+import {loginClinic, membersWithLogin, TEAM_PROFILE, type ClinicSession} from '../lib/clinicAuth.ts'
+
+export type {ClinicSession}
 
 /**
  * Herói da marca na Home do paciente: logo animado, nome na tipografia da clínica
@@ -86,104 +85,31 @@ export function ClinicCompactBrand({clinic, session}: {clinic: Clinic; session?:
   )
 }
 
-const TEAM_VALUE = '__team__'
-const authKey = (slug: string) => `odontoguia.auth.${slug}`
-
-type StoredAuth = {
-  role: 'member' | 'team'
-  memberId?: string
-  token: string
-}
-
-function hasAnyPassword(clinic: Clinic): boolean {
-  return Boolean(clinic.senha || clinic.equipe?.some(m => m.senha))
-}
-
-function validateStored(clinic: Clinic, raw: string | null): ClinicSession | null {
-  if (!raw) return null
-  try {
-    const parsed = JSON.parse(raw) as Partial<StoredAuth>
-    if (parsed.role === 'member' && parsed.memberId && typeof parsed.token === 'string') {
-      const member = findClinicMember(clinic, parsed.memberId)
-      if (member?.senha && member.senha === parsed.token) {
-        return {role: 'member', memberId: member.id}
-      }
-      return null
-    }
-    if (parsed.role === 'team' && typeof parsed.token === 'string') {
-      if (clinic.senha && clinic.senha === parsed.token) {
-        return {role: 'team'}
-      }
-    }
-    return null
-  } catch {
-    return null
-  }
-}
-
-export function getClinicSession(clinic: Clinic): ClinicSession | null {
-  if (!hasAnyPassword(clinic)) return {role: 'team'}
-  try {
-    return (
-      validateStored(clinic, localStorage.getItem(authKey(clinic.slug))) ??
-      validateStored(clinic, sessionStorage.getItem(authKey(clinic.slug)))
-    )
-  } catch {
-    return null
-  }
-}
-
-export function lockClinic(slug: string) {
-  try {
-    localStorage.removeItem(authKey(slug))
-    sessionStorage.removeItem(authKey(slug))
-  } catch { /* armazenamento indisponível */ }
-}
-
 /** Tela de login da área da clínica (/:slug/clinica), com seleção opcional de profissional. */
-export function ClinicAuthGate({clinic, onUnlock}: {clinic: Clinic; onUnlock: (session: ClinicSession) => void}) {
-  const membersWithPassword = (clinic.equipe ?? []).filter(m => Boolean(m.senha))
-  const hasIndividualLogins = membersWithPassword.length > 0
+export function ClinicAuthGate({clinic, onUnlock, notice}: {clinic: Clinic; onUnlock: (session: ClinicSession) => void; notice?: string}) {
+  const members = membersWithLogin(clinic)
+  const hasIndividualLogins = members.length > 0 && !(clinic.isDemo && clinic.senhaDemo)
 
-  const [selected, setSelected] = useState<string>(hasIndividualLogins ? membersWithPassword[0].id : TEAM_VALUE)
+  const [selected, setSelected] = useState<string>(hasIndividualLogins ? members[0].id : TEAM_PROFILE)
   const [password, setPassword] = useState('')
   const [show, setShow] = useState(false)
   const [remember, setRemember] = useState(true)
   const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
-
-    let expected: string | undefined
-    let session: ClinicSession
-
-    if (hasIndividualLogins && selected !== TEAM_VALUE) {
-      const member = membersWithPassword.find(m => m.id === selected)
-      expected = member?.senha
-      session = {role: 'member', memberId: member?.id}
-    } else {
-      expected = clinic.senha
-      session = {role: 'team'}
-    }
-
-    if (!expected || password === expected) {
-      try {
-        if (expected) {
-          const payload: StoredAuth = {role: session.role, memberId: session.memberId, token: expected}
-          const serialized = JSON.stringify(payload)
-          if (remember) {
-            localStorage.setItem(authKey(clinic.slug), serialized)
-            sessionStorage.removeItem(authKey(clinic.slug))
-          } else {
-            sessionStorage.setItem(authKey(clinic.slug), serialized)
-            localStorage.removeItem(authKey(clinic.slug))
-          }
-        }
-      } catch { /* segue desbloqueado na memória */ }
-      onUnlock(session)
+    if (busy) return
+    setBusy(true)
+    setError('')
+    const result = await loginClinic(clinic, hasIndividualLogins ? selected : TEAM_PROFILE, password, remember)
+    setBusy(false)
+    if (result.ok) {
+      setPassword('')
+      onUnlock(result.session)
       return
     }
-    setError('Senha incorreta para o perfil selecionado. Confira e tente novamente.')
+    setError(result.erro)
   }
 
   return (
@@ -191,6 +117,12 @@ export function ClinicAuthGate({clinic, onUnlock}: {clinic: Clinic; onUnlock: (s
       <div className="mb-5">
         <ClinicCompactBrand clinic={clinic} />
       </div>
+
+      {notice && (
+        <p className="mb-3 rounded-xl border border-alert-line bg-alert-bg px-3.5 py-2.5 text-[0.8rem] text-alert-ink" role="status">
+          {notice}
+        </p>
+      )}
 
       <form onSubmit={handleSubmit} className="rounded-2xl border border-line bg-surface p-5">
         <div className="flex items-center gap-2 text-primary">
@@ -215,12 +147,12 @@ export function ClinicAuthGate({clinic, onUnlock}: {clinic: Clinic; onUnlock: (s
               aria-label="Selecionar profissional"
               className="min-h-12 w-full rounded-xl border border-line bg-bg px-3.5 text-[0.9rem] text-ink outline-none focus:border-accent"
             >
-              {membersWithPassword.map(m => (
+              {members.map(m => (
                 <option key={m.id} value={m.id}>
                   {m.nomeCurto} · CRO {m.cro}
                 </option>
               ))}
-              {clinic.senha && <option value={TEAM_VALUE}>Equipe de atendimento</option>}
+              {clinic.loginEquipe && <option value={TEAM_PROFILE}>Equipe de atendimento</option>}
             </select>
           </label>
         )}
@@ -264,13 +196,13 @@ export function ClinicAuthGate({clinic, onUnlock}: {clinic: Clinic; onUnlock: (s
           </p>
         )}
 
-        <button type="submit" disabled={!password} className={`${buttonClass.primary} mt-4 w-full`}>
-          Entrar no painel
+        <button type="submit" disabled={!password || busy} className={`${buttonClass.primary} mt-4 w-full`}>
+          {busy ? 'Conferindo…' : 'Entrar no painel'}
         </button>
 
-        {clinic.isDemo && clinic.senha && (
+        {clinic.isDemo && clinic.senhaDemo && (
           <p className="mt-3 text-center text-[0.72rem] text-muted">
-            Ambiente de demonstração · senha: <span className="font-mono text-ink">{clinic.senha}</span>
+            Ambiente de demonstração · senha: <span className="font-mono text-ink">{clinic.senhaDemo}</span>
           </p>
         )}
       </form>
